@@ -1204,11 +1204,34 @@ class TestExportPostes(unittest.TestCase):
                          ["Communs", 100.0, 28.53, 25.56, 1.85, 27.41])
         self.assertEqual([ws.cell(rep + 3, c).value for c in (1, 4, 5, 6)],
                          ["Total immeuble", 89.6, 6.48, 96.08])
-        # La PAC n'est pas une ligne du récapitulatif.
+        # La PAC n'est pas une ligne du récapitulatif (pas de double compte)...
         recap = wb["Récapitulatif"]
         self.assertEqual([recap.cell(r, 1).value for r in range(5, 8)],
                          ["App 1", "Communs", "Total immeuble"])
-
+        self.assertFalse(any(recap.cell(r, 1).value == "Calcul de la PAC"
+                             for r in range(1, recap.max_row + 1)))
+        # ... son calcul est détaillé sous le tableau de l'onglet Électricité.
+        elec = wb["Électricité"]
+        c = self.ligne(elec, "Calcul de la PAC")
+        self.assertEqual([[elec.cell(r, k).value for k in range(1, 9)] for r in range(c + 1, c + 8)], [
+            ["Étape", "Quantité", "Unité", "Prix ou clé", "HT (CHF)", "TVA (CHF)", "TTC (CHF)",
+             "CHF TTC par unité"],
+            # 100 × 0,12 = 12,00 sans TVA ; 400 × 0,25 = 100,00 + 8,10 de TVA.
+            ["PAC solaire", 100, "kWh", "0,1200 CHF/kWh", 12, 0, 12, None],
+            ["PAC réseau", 400, "kWh", "0,2500 CHF/kWh", 100, 8.1, 108.1, None],
+            ["PAC total = coût de la chaleur", 500, "kWh", None, 112, 8.1, 120.1, None],
+            # 96,08 / 350,5 = 0,2741 ; 24,02 / 0,875 = 27,4514.
+            ["Chauffage", 350.5, "kWh th", "80 % du coût", 89.6, 6.48, 96.08, 0.2741],
+            ["Eau chaude", 0.875, "m³", "20 % du coût", 22.4, 1.62, 24.02, 27.4514],
+            ["Chauffage + eau chaude", None, None, None, 112, 8.1, 120.1, None],
+        ])
+        rows = decompte_export.export_csv_lignes(ajouter_chiffrage(self.payload, "2026-08"), "2026-08")
+        i = rows.index(["Calcul de la PAC"])
+        self.assertEqual(rows[i - 2][1], "Total immeuble")    # juste après le tableau Électricité
+        self.assertEqual(rows[i + 4], ["PAC total = coût de la chaleur", "500,00", "kWh", "",
+                                       "112,00", "8,10", "120,10", ""])
+        self.assertEqual(rows[i + 6], ["Eau chaude", "0,875", "m³", "20 % du coût",
+                                       "22,40", "1,62", "24,02", "27,4514"])
 
 
     def test_onglet_eau_chaude_au_litre_pres(self):

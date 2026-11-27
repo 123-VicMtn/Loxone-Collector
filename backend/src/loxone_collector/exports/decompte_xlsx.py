@@ -27,6 +27,7 @@ from loxone_collector.exports.decompte import (
     _fr,
     _mois_label,
     _postes_du_mois,
+    calcul_pac,
     chiffrage_du_mois,
     etat_zone,
     libelle_total,
@@ -257,8 +258,9 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
     if c and any(z.get("zone") == ZONE_PAC for z in payload.get("zones") or []):
         notes.append((
             "Ligne PAC : son électricité est le coût de la chaleur. Elle est répartie "
-            "entre le chauffage et l'eau chaude des lots (onglet Récapitulatif) et "
-            "n'est pas facturée telle quelle.",
+            "entre le chauffage et l'eau chaude (onglets Chauffage et Eau chaude, "
+            "colonnes du Récapitulatif) et n'est pas facturée telle quelle. Étapes "
+            "du calcul : tableau « Calcul de la PAC » ci-dessus.",
             "note",
         ))
     if c:
@@ -410,7 +412,8 @@ def _ecrire_onglet_recapitulatif(wb: Workbook, payload: dict, c: dict, site: str
         notes.append((
             f"Chauffage et eau chaude : électricité de la PAC ({_fr(m['pac']['total']['ttc'], 2)} "
             f"CHF TTC) répartie à {_fr(part, 0)} % sur le chauffage, au prorata des kWh th, "
-            "et le reste sur l'eau chaude, au prorata des m³. La PAC n'a donc pas de ligne ici.",
+            "et le reste sur l'eau chaude, au prorata des m³. La PAC n'a donc pas de ligne ici ; "
+            "détail du calcul sous le tableau de l'onglet Électricité (« Calcul de la PAC »).",
             "note"))
     if m["location_periode"] is not None:
         notes.append((
@@ -1162,12 +1165,23 @@ def build_decompte_workbook(payload: dict, period_key: str, site: str, conn=None
 
     largeur_zone = max((len(ln["zone"]) for ln in lignes), default=12)
     largeurs = {k: _ELEC_COLONNES[k][1] for k in cles}
-    largeurs["zone"] = min(42, max(28, largeur_zone + 3))
+    largeurs["zone"] = min(42, max(30, largeur_zone + 3))
     for key, width in largeurs.items():
         ws.column_dimensions[get_column_letter(col[key])].width = width
 
+    notes_row = rate_row + 2
+    pac = calcul_pac(payload, period_key, c)
+    if pac:
+        ws.cell(notes_row, 1, "Calcul de la PAC").font = _FONT_NOTE_HEAD
+        notes_row = _ecrire_tableau(ws, notes_row + 1, [
+            ("Étape", 0, None), ("Quantité", 0, "#,##0.00#"), ("Unité", 0, None),
+            ("Prix ou clé", 0, None), ("HT (CHF)", 0, _CHF_FMT), ("TVA (CHF)", 0, _CHF_FMT),
+            ("TTC (CHF)", 0, _CHF_FMT), ("CHF TTC par unité", 0, "0.0000"),
+        ], [[ln["etape"], ln["quantite"], ln["unite"], ln["prix"], ln["ht"], ln["tva"],
+             ln["ttc"], ln.get("par_unite")] for ln in pac], None, filtre=False) + 2
+
     last_row = _ecrire_notes(
-        ws, rate_row + 2, _notes_classeur(payload, period_key, manquants, postes, methode), ncol,
+        ws, notes_row, _notes_classeur(payload, period_key, manquants, postes, methode), ncol,
         sum(largeurs.values()),
     )
     _mise_en_page(ws, ncol, last_row, header_row, site, label, "Électricité · kWh et CHF")

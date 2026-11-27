@@ -642,7 +642,17 @@ Avancement :
   Réseau HT, Location HT (si paramétrée), TVA, TTC ; la ligne PAC porte le
   coût de la chaleur ; Chauffage / Eau chaude : coût du poste, clé, relevés
   puis tableau « Répartition » par zone ; Buanderie avec ses montants ;
-  Frais supplémentaires = frais saisis. CSV : section Récapitulatif. Le
+  Frais supplémentaires = frais saisis. CSV : section Récapitulatif.
+  **Calcul de la PAC** (2026-11-26, demande de l'utilisateur : l'admin
+  doit pouvoir refaire le calcul) : petit tableau sous le tableau de
+  l'onglet Électricité (et section du CSV juste après Électricité) :
+  PAC solaire et PAC réseau (kWh × prix), PAC total = coût de la chaleur,
+  Chauffage (clé, kWh th totaux) et Eau chaude (m³ totaux) avec leur
+  coût et le CHF TTC par kWh th / par m³, puis Chauffage + eau chaude.
+  Rien sur la PAC dans le Récapitulatif (pas de ligne : double compte).
+  `exports/decompte.calcul_pac`, absent pour le décompte d'une seule zone.
+  Sequoia, octobre : 248,87 = 199,09 + 49,78 ; 0,0577 CHF/kWh th,
+  2,6041 CHF/m³. Le
   site de test « Ref » a des paramètres depuis le 01.01.2026 ; la
   référence a changé (montants, récapitulatif), pas les kWh.
 - Nettoyage (fait) : `/api/tarifs` (GET, POST, DELETE) retiré, avec
@@ -695,8 +705,8 @@ Avancement :
   « mesures du Miniserver » (jamais le cas de Sequoia aujourd'hui), la
   PAC n'aurait ni réseau ni solaire. Wallbox (§ 3.4 bis) : `Wallbox
   Energizähler` toujours à 0, le double comptage éventuel avec les lots
-  reste invérifiable. Arlopy, Horizon : pas de PAC, message existant
-  (« Pas de compteur de PAC »).
+  reste invérifiable. Arlopy, Horizon : pas de PAC ; le message « Pas de
+  compteur de PAC » doit disparaître (voir « Prochaine étape prévue »).
 
 ### Fonctionnalité demandée pour plus tard : liaison de compteurs
 
@@ -2005,12 +2015,41 @@ l'installateur pour poser un appareil sur leur réseau.
 
 ## Prochaine étape prévue
 
-1. **Page Paramètres** (phase 2, `docs/plan-page-parametres.md`), choix de
-   l'utilisateur du 2026-11-24 : à faire en premier.
-2. Fiabilité de la collecte (section du 2026-11-24) et vérifications de
+Mis à jour en fin de session le 2026-11-24 : la page Paramètres (étapes
+1 à 6), le chauffage de novembre de La Calbasse et les squelettes
+DaisyUI sont commités, **pas encore déployés**.
+
+1. **Site sans compteur de PAC** (Arlopy, Horizon) : ni ligne PAC ni
+   message. C'est attendu (décision de l'utilisateur, 2026-11-24) :
+   retirer « Pas de compteur de PAC : chauffage et eau chaude sans
+   montant. » de `chiffrage.calculer_montants` (et son test), le coût de
+   la chaleur reste simplement vide.
+2. **Déployer sur le VPS** : `./deploy/backup.sh`, push, puis sur le VPS
+   `git pull && docker compose up -d --build`.
+3. **Backfill des courbes sur le VPS** (trou de l'accès cloud bloqué du
+   11 au 24.11), après le déploiement, depuis `/srv/loxone-collector` :
+   `docker compose exec api python scripts/backfill_statistics.py
+   config.yaml "La Calbasse" --since 2026-11-10`, puis la même commande
+   avec `--since 2026-11-11` pour `Arlopy`, `Horizon` et `Sequoia`
+   (`--dry-run` d'abord si besoin). N'écrase aucune heure du poller.
+4. **La Calbasse, APP43** : compteur M-Bus bloqué à 245 kWh th depuis le
+   10.11 (22 kWh th comptés en novembre, alerte « à vérifier »).
+   L'utilisateur demande à l'administrateur si le locataire est parti et
+   le chauffage coupé : garder les 22 kWh ou estimer.
+5. **La Calbasse, décompte de novembre** : à établir après le 30.11
+   (APP41 et APP48 estimés, voir la dette technique du backlog), puis
+   retirer cette dette technique.
+6. Sequoia : vérifier la ligne Wallbox dès que `Wallbox Energizähler`
+   bouge (ses kWh sont peut-être aussi dans les compteurs des lots) ;
+   `Communs sans PAC` peut passer en `hors-décompte` (pas `PAC déjà
+   mesuré`).
+7. Non vu en navigateur (démo sans Statistics) : les spinners
+   d'« Actualiser » et des téléchargements de `/decompte`. À regarder
+   après le déploiement.
+8. Fiabilité de la collecte (section du 2026-11-24) et vérifications de
    La Calbasse (section du 2026-11-10).
-3. Finir le déploiement (test de restauration, UptimeRobot, phase G).
-4. La liste numérotée de l'utilisateur : renommage des sites dans Loxone
+9. Finir le déploiement (test de restauration, UptimeRobot, phase G).
+10. La liste numérotée de l'utilisateur : renommage des sites dans Loxone
    Config (point 12), installateur (point 11), liaison de compteurs
    (point 1).
 

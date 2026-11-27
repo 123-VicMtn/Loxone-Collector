@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from loxone_collector.services.billing import (
+    ZONE_PAC,
     parse_period_key,
     period_label,
 )
@@ -112,6 +113,59 @@ def lignes_recapitulatif(c: dict | None) -> tuple[list[tuple[str, str]], list[di
                    ttc=total["ttc"] if total else None)
         lignes.append(out)
     return colonnes, lignes, c["montants"]["total"]
+
+
+def calcul_pac(payload: dict, period_key: str, c: dict | None) -> list[dict] | None:
+    """Étapes du calcul de la PAC, pour que l'administrateur puisse le
+    refaire (tableau « Calcul de la PAC » sous l'onglet Électricité) :
+    kWh solaire et réseau de la PAC × prix = coût de la chaleur, puis la
+    clé chauffage / eau chaude et le coût par kWh th et par m³ qui en
+    découle. Lignes `{etape, quantite, unite, prix, ht, tva, ttc,
+    par_unite}`. None sans PAC chiffrée (ni pour le décompte d'une seule
+    zone, qui n'a pas de ligne PAC)."""
+    if not c:
+        return None
+    m = c["montants"]
+    pac = m.get("pac")
+    zone = next((z for z in payload.get("zones") or [] if z.get("zone") == ZONE_PAC), None)
+    e = (zone or {}).get("periodes", {}).get(period_key)
+    if not pac or not e:
+        return None
+    valeurs = c["parametres"]["valeurs"]
+
+    def kwh(v):
+        return round(v, 2) if v is not None else None
+
+    lignes = [
+        {"etape": "PAC solaire", "quantite": kwh(e["solaire"]["kwh"]), "unite": "kWh",
+         "prix": f"{_fr(valeurs['prix_solaire']['valeur'], 4)} CHF/kWh", **pac["solaire"]},
+        {"etape": "PAC réseau", "quantite": kwh(e["reseau"]["kwh"]), "unite": "kWh",
+         "prix": f"{_fr(valeurs['prix_reseau']['valeur'], 4)} CHF/kWh", **pac["reseau"]},
+        {"etape": "PAC total = coût de la chaleur", "quantite": kwh(e["total"]), "unite": "kWh",
+         "prix": "", **pac["total"]},
+    ]
+    part = valeurs["pac_part_chauffage"]["valeur"]
+    postes = []
+    for poste, etape, unite, cle in (("chauffage", "Chauffage", "kWh th", part),
+                                     ("eau_chaude", "Eau chaude", "m³", None)):
+        res = m.get(poste)
+        if not res:
+            continue
+        q = res["quantite_totale"]
+        if q is not None:   # arrondi comme les onglets Chauffage et Eau chaude
+            q = round(q, 3 if unite == "m³" else 2)
+        postes.append(res)
+        lignes.append({
+            "etape": etape, "quantite": q, "unite": unite,
+            "prix": f"{_fr(cle if cle is not None else 100 - part, 0)} % du coût",
+            **res["cout"],
+            "par_unite": round(res["cout"]["ttc"] / q, 4) if q else None,
+        })
+    if postes:
+        lignes.append({"etape": "Chauffage + eau chaude", "quantite": None, "unite": "",
+                       "prix": "", **{k: round(sum(r["cout"][k] for r in postes), 2) + 0.0
+                                      for k in ("ht", "tva", "ttc")}})
+    return lignes
 
 
 def libelle_total(payload: dict) -> str:
@@ -319,6 +373,14 @@ def export_csv_lignes(payload: dict, period_key: str, methode: bool = True) -> l
     total.append("")
     for row in [*zones, total]:
         out.append([c if isinstance(c, str) else _fr(c, 2) for c in row])
+    pac = calcul_pac(payload, period_key, chiffrage_du_mois(payload, period_key))
+    if pac:
+        out += [[], ["Calcul de la PAC"], ["Étape", "Quantité", "Unité", "Prix ou clé",
+                                           "HT (CHF)", "TVA (CHF)", "TTC (CHF)",
+                                           "CHF TTC par unité"]]
+        out += [[ln["etape"], _fr(ln["quantite"], 3 if ln["unite"] == "m³" else 2), ln["unite"],
+                 ln["prix"], _fr(ln["ht"], 2), _fr(ln["tva"], 2), _fr(ln["ttc"], 2),
+                 _fr(ln.get("par_unite"), 4)] for ln in pac]
 
     detail = lignes_detail(payload)
     if detail:
