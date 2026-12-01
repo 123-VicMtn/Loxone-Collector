@@ -57,6 +57,8 @@ def series_du_decompte(series: list[dict], postes: bool = False) -> list[dict]:
         for z in billing.resolve_postes(series):
             for srcs in z["compteurs"].values():
                 ids.update(src["series_id"] for src in srcs)
+    # Déduite des Communs : l'électricité en a besoin, export ou non.
+    ids.update(src["series_id"] for src in billing.compteurs_buanderie(series))
     for src in batiment.values():
         if src:
             ids.add(src["series_id"])

@@ -40,7 +40,7 @@ CATALOGUE: tuple[Parametre, ...] = (
     Parametre("taux_tva", "TVA", "%", "electricite", minimum=0, maximum=100, globale=True),
     Parametre("tva_solaire", "Appliquer la TVA au solaire", "", "electricite",
               type="oui_non", defaut=False),
-    Parametre("location_compteurs_an", "Location de compteurs (forfait par lot)",
+    Parametre("location_compteurs_an", "Location de compteurs (forfait par zone)",
               "CHF HT par an", "location", minimum=0, maximum=100_000, facultatif=True),
     Parametre("pac_part_chauffage", "Part du coût de la PAC au chauffage", "%", "pac",
               minimum=0, maximum=100),

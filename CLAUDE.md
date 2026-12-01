@@ -98,6 +98,13 @@ datées ci-dessous, écrites avant ce déplacement) désigne le fichier sous
 
 - **Langue** : tout le code (commentaires, docstrings), les messages de log,
   l'UI et la doc sont en français. Rester cohérent.
+- **Vocabulaire** (2026-12-01, demande de l'utilisateur) : dans tout texte
+  visible (page, classeur, CSV, alertes), une ligne du décompte est une
+  **zone**, jamais un « lot » (appartement, commerce, bureau, Communs, PAC,
+  Salles Communes, Wallbox : le mot vaut pour tous les sites). Quand une
+  règle ne vaut que pour certaines zones (location des compteurs), nommer
+  les exceptions plutôt qu'inventer un second mot. Les commentaires du
+  code et les sections datées de ce fichier disent encore « lot ».
 - **Secrets** : jamais de mot de passe en clair dans `config.yaml`. Toujours
   `${NOM_VAR}` avec la vraie valeur dans `.env` (gitignored). `config.py`
   valide au chargement qu'il ne reste pas d'accolade résiduelle après
@@ -404,7 +411,8 @@ injection)`, appliquée à la consommation mesurée du lot.
   (`db.set_series_classification(..., apartment="SALLESCOMMUNES")`, donc
   `apartment_manual=1`, 21 séries) + `billing.ZONE_LABEL_OVERRIDES`.
 - **Buanderie** : colonnes kWh et cycles par appartement
-  (`CEnergieAppXX` / `CNrMachineAppXX`), non déduites des Communs. Valable
+  (`CEnergieAppXX` / `CNrMachineAppXX`), déduites des Communs depuis le
+  2026-12-01 (voir « Buanderie déduite des Communs »). Valable
   seulement depuis le **17.07.2026** (`BUANDERIE_VALID_FROM`) ; avant,
   CEnergie incrémentait tous les lots avec 0 cycle. `M1` à `M6 Zähler`
   restent hors décompte.
@@ -590,8 +598,8 @@ admin. Modèle de calcul tiré du tableau du client
 la facture) ; les erreurs du tableau sont **corrigées, pas reprises**
 (Communs et parts réseau / solaire selon le calcul de l'application) ;
 Sequoia : réseau 0,25, solaire 0,17 CHF/kWh ; buanderie = 2,20 CHF par
-cycle (sans TVA) + kWh au prix réseau (ses kWh dans les
-Communs : plus tard) ; pas de TVA sur le solaire sauf paramètre
+cycle (sans TVA) + kWh au prix réseau (ses kWh déduits des
+Communs depuis le 2026-12-01) ; pas de TVA sur le solaire sauf paramètre
 `tva_solaire` (mélange voulu) ; bornes sans calcul (Wallbox déjà dans
 le compteur du lot) ; Communs dans le décompte quel que soit le payeur ;
 location de compteurs = forfait facultatif, lots seulement ; frais accessoires
@@ -1918,7 +1926,26 @@ dans l'application.
   APP41 : le registre de 366 kWh th est l'index depuis la pose. Eau chaude
   12,743 m³.
 - La fin de période est exclusive dans `periodes_plage` : pour inclure le
-  relevé de 09:00, passer 09:00 + 1 s.
+  relevé de 09:00, passer 09:00 + 1 s. (Plus nécessaire depuis le
+  2026-12-01 : `reading_delta` lit l'index de fin à la borne même, voir
+  « Index de fin à la borne ».)
+
+## Index de fin à la borne — 2026-12-01
+
+`billing.reading_delta` lisait l'index de fin au dernier relevé avant
+`end_ts - 1`, celui de début au dernier relevé à `start_ts` ou avant :
+l'intervalle entre le dernier index d'un mois et minuit n'était dans
+aucun mois. Il valait un quart d'heure avec les Statistics actuelles,
+une heure entière sur les mois où le Miniserver n'avait qu'un index par
+heure (Arlopy, Rez Jardin, février : 4,95 kWh), et l'heure de la relève
+de compteur de production (Sequoia, 10.09 de 14 h à 15 h : 22,66 kWh).
+Les deux index se lisent désormais à la borne ou avant (la détection de
+rupture inclut aussi la borne) : la somme des mois est égale à l'écart
+d'index de la période entière (vérifié sur janvier-octobre 2026 à
+Sequoia). Sur la base de prod, au 2026-12-01, aucune lecture n'apparaît
+ni ne disparaît ; Sequoia +28,7 kWh d'électricité sur 242 lectures,
+Arlopy +21,3 kWh. Référence `reference_decompte.json` mise à jour
+(index de fin à 00:00 au lieu de 23:00).
 
 **Diagnostic de la RCP Loxone** (rejeu du programme PicoC de
 l'utilisateur, `docs/RCP_LOXONE.md`) : entrées virtuelles plafonnées à 100
@@ -2012,6 +2039,33 @@ Questions ouvertes : durée de conservation des Statistics sur la carte SD
 des Miniservers (limite d'une coupure rattrapable) ; Pi ou routeur
 WireGuard selon le matériel de chaque site ; accord des clients et de
 l'installateur pour poser un appareil sur leur réseau.
+
+## Buanderie déduite des Communs — 2026-12-01
+
+Constat de l'utilisateur : chaque lot payait sa buanderie (cycles + kWh
+au prix réseau) et les Communs payaient les mêmes kWh. Vérifié sur les
+données : la buanderie passe par le compteur `Communs` (octobre, 88
+heures de machines, Communs − PAC toujours au moins égal à M1-M6).
+
+- `decompte._deduire_buanderie`, après la synthèse du bâtiment : la somme
+  des `CEnergieAppXX` (`billing.compteurs_buanderie`) est retirée de la
+  **part réseau** des Communs (les lots la paient au prix réseau ; le
+  solaire n'est touché que si le réseau ne suffit pas), depuis
+  `BUANDERIE_VALID_FROM`. `buanderie_deduite` et une alerte sur la
+  période. Un relevé CEnergie manquant laisse les Communs vides.
+- Seule la part attribuée par badge est déduite : M1-M6 consomment 20 à
+  25 % de plus (veille, usage sans badge), qui reste aux Communs.
+- Le bilan, l'audit et la synthèse du bâtiment (`batiment`, historique
+  mensuel) gardent la consommation réelle. La somme des zones (KPI de la
+  page, total « immeuble » de l'onglet Électricité, taux d'autoproduction
+  du classeur) n'inclut plus la buanderie : elle est dans sa colonne.
+- Les `CEnergie` sont synchronisés avec l'électricité
+  (`series_du_decompte`, même sans `postes`).
+- Sequoia : 15,97 kWh (17-31.07), 40,07 (août), 34,70 (sept.), 44,03
+  (oct.), 46,19 (nov.). Octobre : Communs 445,25 → 432,81 CHF TTC.
+- M1-M6 ne sont pas arrêtés (relevés du poller jusqu'au 01.12) : leurs
+  Statistics s'arrêtent au 02.11 parce qu'ils ne sont pas des séries du
+  décompte (seul le backfill manuel les avait importées).
 
 ## Prochaine étape prévue
 

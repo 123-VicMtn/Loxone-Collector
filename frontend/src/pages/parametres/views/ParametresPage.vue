@@ -39,13 +39,14 @@ const THEMES: { cle: ParametreCatalogue['theme']; titre: string; texte: string }
     cle: 'pac',
     titre: 'Pompe à chaleur',
     texte: "Le coût de la chaleur est l'électricité du compteur de la PAC. Cette part va au "
-      + "chauffage, au prorata des kWh th de chaque lot ; le reste va à l'eau chaude, au prorata des m³.",
+      + "chauffage, au prorata des kWh th de chaque zone ; le reste va à l'eau chaude, au prorata des m³.",
   },
   {
     cle: 'location',
     titre: 'Location de compteurs',
-    texte: 'Forfait annuel par lot, quel que soit le nombre de compteurs, au prorata de la '
-      + 'période. Ni les Communs ni la PAC ne paient de location. « Aucune » : pas de location.',
+    texte: 'Forfait annuel par zone, quel que soit le nombre de compteurs, au prorata de la '
+      + 'période. Ni les Communs, ni la PAC, ni les Salles Communes, ni la Wallbox ne paient de '
+      + 'location. « Aucune » : pas de location.',
   },
   {
     cle: 'buanderie',

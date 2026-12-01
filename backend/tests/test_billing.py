@@ -676,12 +676,12 @@ class TestDecompteWorkbook(unittest.TestCase):
             "solaire": {"kwh": None, "alertes": []},
             "total": None,
             "facturable": False, "en_cours": False,
-            "alertes": ["compteur du lot introuvable : répartition impossible"],
+            "alertes": ["compteur de la zone introuvable : répartition impossible"],
         }}})
         ws = self.workbook()
         textes = [ws.cell(r, 1).value for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value]
         self.assertIn(
-            "App 100 : compteur du lot introuvable : répartition impossible",
+            "App 100 : compteur de la zone introuvable : répartition impossible",
             "\n".join(textes),
         )
 
@@ -793,6 +793,68 @@ class TestRepartitionDansLeDecompte(unittest.TestCase):
             self.assertAlmostEqual(z["reseau"]["kwh"] + z["solaire"]["kwh"], z["total"])
         # Bilan : les zones (PAC comprise une seule fois) bouclent sur le bâtiment.
         self.assertAlmostEqual(sum(z["total"] for z in e.values()), 17.0)
+
+    def _sequoia_avec_buanderie(self, t0, buanderie_lot1):
+        """Communs 5 + 5 kWh, buanderie attribuée au lot 1 (comprise dans
+        les Communs). Renvoie le payload avec et sans la série CEnergie."""
+        h = lambda a, b: [(t0, 0.0), (t0 + 3600, a), (t0 + 7200, a + b)]  # noqa: E731
+        self.index("prod", h(10.0, 6.0))
+        self.index("imp", h(0.0, 4.0))
+        self.index("exp", h(2.0, 1.0))
+        self.index("lot", h(3.0, 4.0))
+        self.index("grid", h(2.0, 1.0))  # achat sans import : séries condamnées
+        self.index("sol", h(0.0, 3.0))
+        self.index("com", h(5.0, 5.0))
+        if buanderie_lot1 is not None:
+            self.index("buand", buanderie_lot1)
+        base = [
+            s("prod", "Solaire (total)", "energie_solaire", ""),
+            s("imp", "Réseau (total)", "energie_reseau", ""),
+            s("exp", "Réseau (totalNeg)", "energie_reseau", "", state_name="totalNeg"),
+            s("lot", "Appartement 1 (total)", "energie_consommee", "APP1"),
+            s("grid", "App 1 Grid (total)", "energie_reseau", "APP1"),
+            s("sol", "App 1 Solaire (total)", "energie_solaire", "APP1"),
+            s("com", "Communs (total)", "energie_consommee", "COMMUN"),
+        ]
+        periods = billing.periods_covering(t0, t0 + 7200)
+        sans = billing.compute_decompte(self.conn, base, periods, ts(2027, 1, 1))
+        avec = billing.compute_decompte(
+            self.conn, base + [s("buand", "CEnergieApp1 (total)", "energie_consommee", "APP1")],
+            periods, ts(2027, 1, 1),
+        )
+        cle = periods[0]["key"]
+        commun = lambda p: next(z for z in p["zones"] if z["zone"] == "COMMUN")["periodes"][cle]  # noqa: E731
+        return commun(sans), commun(avec), sans["batiment"]["periodes"][cle], avec["batiment"]["periodes"][cle]
+
+    def test_buanderie_deduite_de_la_part_reseau_des_communs(self):
+        t0 = ts(2026, 9, 1)
+        sans, avec, bat_sans, bat_avec = self._sequoia_avec_buanderie(
+            t0, [(t0, 10.0), (t0 + 3600, 11.0), (t0 + 7200, 11.5)],
+        )
+        self.assertEqual(avec["buanderie_deduite"], 1.5)
+        self.assertAlmostEqual(avec["total"], sans["total"] - 1.5)
+        self.assertAlmostEqual(avec["reseau"]["kwh"], sans["reseau"]["kwh"] - 1.5)
+        self.assertAlmostEqual(avec["solaire"]["kwh"], sans["solaire"]["kwh"])
+        self.assertTrue(avec["facturable"])
+        self.assertIn("buanderie déduite (1.50 kWh, facturée aux zones)", avec["alertes"])
+        # La synthèse du bâtiment garde la consommation réelle des Communs.
+        self.assertEqual(bat_avec["consommation_totale"], bat_sans["consommation_totale"])
+
+    def test_buanderie_pas_deduite_avant_sa_mise_en_service(self):
+        t0 = ts(2026, 1, 1)
+        sans, avec, _, _ = self._sequoia_avec_buanderie(
+            t0, [(t0, 10.0), (t0 + 3600, 11.0), (t0 + 7200, 11.5)],
+        )
+        self.assertEqual(avec["total"], sans["total"])
+        self.assertNotIn("buanderie_deduite", avec)
+
+    def test_buanderie_sans_releve_laisse_les_communs_vides(self):
+        t0 = ts(2026, 9, 1)
+        _, avec, _, _ = self._sequoia_avec_buanderie(t0, None)
+        self.assertIsNone(avec["total"])
+        self.assertIsNone(avec["reseau"]["kwh"])
+        self.assertFalse(avec["facturable"])
+        self.assertTrue(any("buanderie à déduire incalculable" in a for a in avec["alertes"]))
 
     def test_bilan_non_exploitable_garde_les_series_du_miniserver(self):
         # Le compteur réseau du bâtiment ne mesure pas la même chose que

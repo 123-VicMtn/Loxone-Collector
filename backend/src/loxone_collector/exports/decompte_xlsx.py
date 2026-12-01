@@ -218,10 +218,10 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
     if _buanderie_par_zone(postes) is not None:
         notes.append((
             "La colonne Buanderie est l'électricité de la buanderie commune "
-            "attribuée au lot (CEnergieAppXX). Elle passe par le compteur des "
-            "Communs : elle n'est ni dans la consommation totale du lot, ni "
-            "dans les montants de cet onglet, ni déduite des Communs. Elle est "
-            "facturée dans l'onglet Buanderie.",
+            "attribuée à la zone (CEnergieAppXX). Elle passe par le compteur des "
+            "Communs et en est déduite (part réseau). Elle n'est ni dans la "
+            "consommation totale de la zone, ni dans les montants de cet onglet : "
+            "elle est facturée dans l'onglet Buanderie.",
             "note",
         ))
     elif postes and postes.get("buanderie_avant_mise_en_service"):
@@ -234,7 +234,7 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
     rep = repartition_du_mois(payload, period_key) if methode else {}
     if rep.get("source") == "calculee":
         notes.append((
-            "Ces parts sont calculées. La consommation vient du compteur du lot, "
+            "Ces parts sont calculées. La consommation vient du compteur de la zone, "
             "répartie selon le mix du bâtiment (production moins réinjection). "
             "Les séries Grid et Solaire du Miniserver ne sont pas utilisées.",
             "note",
@@ -249,7 +249,7 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
         notes.append(("Ces parts sont les mesures du Miniserver.", "note"))
     elif rep.get("source") == "mixte":
         notes.append((
-            "Selon le mois, ces parts sont calculées (compteur du lot réparti selon le "
+            "Selon le mois, ces parts sont calculées (compteur de la zone réparti selon le "
             "mix du bâtiment) ou mesurées par le Miniserver : voir la colonne « Parts "
             "réseau / solaire » de l'onglet Détail par mois.",
             "note",
@@ -321,7 +321,7 @@ _PARAMS_AFFICHES = (
     ("prix_solaire", "Prix solaire HT (CHF/kWh)", _PRIX_FMT),
     ("taux_tva", "TVA (%)", _TVA_FMT),
     ("tva_solaire", "TVA sur le solaire", None),
-    ("location_compteurs_an", "Location de compteurs (CHF HT par lot et par an)", _CHF_FMT),
+    ("location_compteurs_an", "Location de compteurs (CHF HT par zone et par an)", _CHF_FMT),
 )
 
 
@@ -417,8 +417,9 @@ def _ecrire_onglet_recapitulatif(wb: Workbook, payload: dict, c: dict, site: str
             "note"))
     if m["location_periode"] is not None:
         notes.append((
-            f"Location de compteurs : {_fr(m['location_annuelle'], 2)} CHF HT par lot et par "
-            f"an, soit {_fr(m['location_periode'], 2)} CHF HT sur la période (lots seulement), "
+            f"Location de compteurs : {_fr(m['location_annuelle'], 2)} CHF HT par zone et par "
+            f"an, soit {_fr(m['location_periode'], 2)} CHF HT sur la période (ni les Communs, "
+            "ni la PAC, ni les Salles Communes, ni la Wallbox), "
             "comprise dans l'électricité.", "note"))
     notes.append(("Une case vide n'est pas un zéro : un relevé ou un paramètre manque, "
                   "et le total de la ligne reste vide.", "note"))
@@ -901,13 +902,13 @@ def _ecrire_onglets_postes(wb: Workbook, postes: dict, c: dict | None, site: str
     notes = [
         ("Énergie (CEnergieAppXX) et nombre de cycles (CNrMachineAppXX) de la "
          "buanderie commune, attribués à chaque appartement par badge.", "note"),
-        ("Cette énergie passe par le compteur des Communs : elle n'est pas dans "
-         "la consommation électrique du lot, et n'est pas déduite des Communs.", "note"),
+        ("Cette énergie passe par le compteur des Communs et en est déduite : elle "
+         "n'est pas dans la consommation électrique de la zone.", "note"),
     ]
     if postes.get("buanderie_depuis"):
         notes.append((
             "Décompte à partir du 17.07.2026, mise en service de la buanderie. "
-            "Avant, l'énergie s'incrémentait sur tous les lots sans cycle.", "note",
+            "Avant, l'énergie s'incrémentait sur toutes les zones sans cycle.", "note",
         ))
     notes += _notes_manquants(lignes, lambda ln: ln["zone"])
     _ecrire_onglet_poste(
@@ -938,7 +939,7 @@ def _ecrire_onglet_detail(wb: Workbook, payload: dict, site: str, label: str,
     notes = [
         ("Décompte de chaque mois de la période, calculé comme un mois seul. Le "
          "premier et le dernier mois sont rognés aux dates demandées.", "note"),
-        ("« calculées » : compteur du lot réparti selon le mix du bâtiment ; "
+        ("« calculées » : compteur de la zone réparti selon le mix du bâtiment ; "
          "« Miniserver » : mesures réseau et solaire du Miniserver.", "note"),
         ("Le tableau peut se filtrer par zone : la somme de ses mois est sa ligne "
          "de l'onglet Électricité.", "note"),

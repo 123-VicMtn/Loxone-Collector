@@ -12,12 +12,17 @@ from zoneinfo import ZoneInfo
 
 from loxone_collector.services import repartition
 from loxone_collector.services.billing.compteurs import (
+    ZONE_COMMUN,
     production_couvrante,
     productions_sur_fenetre,
     resolve_batiment,
     resolve_zones,
 )
 from loxone_collector.services.billing.periodes import TIMEZONE, periods_covering
+from loxone_collector.services.billing.postes import (
+    BUANDERIE_VALID_FROM,
+    resolve_postes,
+)
 from loxone_collector.services.billing.releves import (
     delta_compteurs_successifs,
     lecture_absente,
@@ -101,6 +106,15 @@ def compute_decompte(conn, series: list[dict], periods: list[dict], now_ts: int,
     batiment = {"sources": batiment_src, "periodes": {}}
     for p in periods:
         batiment["periodes"][p["key"]] = _batiment_period(conn, batiment_src, zones, p, now_ts)
+
+    # Après la synthèse du bâtiment, qui garde la consommation réelle des
+    # Communs (la buanderie consomme toujours dans l'immeuble).
+    buanderie = compteurs_buanderie(series)
+    if buanderie:
+        for z in zones:
+            if z["zone"].upper() == ZONE_COMMUN:
+                for p in periods:
+                    _deduire_buanderie(conn, z["periodes"][p["key"]], buanderie, p, now_ts)
 
     return {
         "timezone": tz_name,
@@ -273,6 +287,58 @@ def _lecture_zone(conn, src: dict, p: dict, now_ts: int) -> dict:
     return {**r, "kwh": kwh, "alertes": alertes}
 
 
+def compteurs_buanderie(series: list[dict]) -> list[dict]:
+    """Compteurs d'électricité de la buanderie attribuée aux lots
+    (`CEnergieAppXX` de Sequoia), à déduire des Communs."""
+    return [src for z in resolve_postes(series) for src in z["compteurs"]["buanderie"]]
+
+
+def _deduire_buanderie(conn, e: dict, compteurs: list[dict], p: dict, now_ts: int) -> None:
+    """Retire des Communs les kWh de buanderie attribués aux lots.
+
+    La buanderie passe par le compteur des Communs et chaque lot la paie
+    (onglet Buanderie, au prix réseau) : sans déduction, ses kWh sont
+    facturés deux fois. La déduction porte sur la part réseau des Communs,
+    puisque les lots la paient au prix réseau ; le solaire n'est touché
+    que si le réseau ne suffit pas. Depuis BUANDERIE_VALID_FROM seulement,
+    comme le tableau Buanderie. Un relevé de buanderie manquant laisse les
+    Communs vides : jamais un total faux en silence.
+    """
+    if p["end"] <= BUANDERIE_VALID_FROM:
+        return
+    start = max(p["start"], BUANDERIE_VALID_FROM)
+    kwh, manquants = 0.0, []
+    for src in compteurs:
+        r = reading_delta(conn, src["series_id"], start, p["end"], now_ts, statistics=True)
+        if r["kwh"] is None:
+            manquants.append(src["label"])
+        else:
+            kwh += r["kwh"]
+    if manquants:
+        e["alertes"].append(
+            "buanderie à déduire incalculable (relevé manquant : "
+            + ", ".join(manquants) + ")"
+        )
+        e.update(reseau={**e["reseau"], "kwh": None}, total=None,
+                 taux_autoproduction=None, facturable=False)
+        return
+    r, s, total = e["reseau"]["kwh"], e["solaire"]["kwh"], e["total"]
+    if r is None or s is None or total is None:
+        return
+    kwh = round(kwh, KWH_DECIMALES)
+    du_reseau = min(kwh, max(r, 0.0))
+    du_solaire = round(kwh - du_reseau, KWH_DECIMALES)
+    r = round(r - du_reseau, KWH_DECIMALES)
+    s = round(s - du_solaire, KWH_DECIMALES)
+    total = round(total - kwh, KWH_DECIMALES)
+    e.update(reseau={**e["reseau"], "kwh": r}, solaire={**e["solaire"], "kwh": s},
+             total=total, taux_autoproduction=taux(s, total), buanderie_deduite=kwh)
+    if kwh:
+        e["alertes"].append(f"buanderie déduite ({kwh:.2f} kWh, facturée aux zones)")
+    if du_solaire:
+        e["alertes"].append(f"dont {du_solaire:.2f} kWh sur le solaire (réseau insuffisant)")
+
+
 def _zone_period(conn, zone: dict, p: dict, now_ts: int) -> dict:
     src = zone["sources"]
 
@@ -399,7 +465,7 @@ def _zone_period_calculee(conn, zone: dict, p: dict, now_ts: int, evaluation: di
     if en_cours:
         alertes.append("mois en cours, chiffres non définitifs")
     if not src.get("controle"):
-        alertes.append("compteur du lot introuvable : répartition impossible")
+        alertes.append("compteur de la zone introuvable : répartition impossible")
         reseau = solaire = _lecture_calculee(None)
     else:
         for a in controle["alertes"]:

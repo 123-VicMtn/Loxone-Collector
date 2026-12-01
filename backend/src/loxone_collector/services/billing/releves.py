@@ -31,7 +31,7 @@ def min_drop_for_resource_type(resource_type: str | None) -> float:
 def reading_delta(conn, series_id: str, start_ts: int, end_ts: int,
                    now_ts: int, min_drop: float = RUPTURE_MIN_DROP_KWH,
                    statistics: bool = False) -> dict:
-    """Consommation d'une série cumulative sur [start_ts, end_ts[ : relevé de
+    """Consommation d'une série cumulative de start_ts à end_ts : relevé de
     fin - relevé de début, plus tout ce qui permet de juger sa fiabilité.
 
     `now_ts` sert uniquement à la détection des trous de collecte : sur un
@@ -46,13 +46,20 @@ def reading_delta(conn, series_id: str, start_ts: int, end_ts: int,
 
     `statistics=True` : l'index vient des Statistics du Miniserver
     (`statistic_samples`), pas du collecteur. C'est le mode des décomptes.
+
+    Les deux index se lisent de la même façon, au dernier relevé à la borne
+    ou avant : l'index de fin d'une période est celui de début de la
+    suivante, rien ne se perd entre deux périodes. Avant le 2026-12-01,
+    l'index de fin était lu à `end_ts - 1` : avec les Statistics (un index
+    tous les quarts d'heure), le quart d'heure de 23:45 à minuit n'était
+    dans aucun mois.
     """
     if statistics:
         start = db.query_statistic_at(conn, series_id, start_ts)
-        end = db.query_statistic_at(conn, series_id, end_ts - 1)
+        end = db.query_statistic_at(conn, series_id, end_ts)
     else:
         start = db.query_value_at(conn, series_id, start_ts)
-        end = db.query_value_at(conn, series_id, end_ts - 1)
+        end = db.query_value_at(conn, series_id, end_ts)
 
     res = {
         "kwh": None,
@@ -80,7 +87,7 @@ def reading_delta(conn, series_id: str, start_ts: int, end_ts: int,
     if start_ts - start[0] > 2 * 86400:
         days = (start_ts - start[0]) // 86400
         res["alertes"].append(f"relevé de début vieux de {days} j (trou de collecte)")
-    ref_end = min(end_ts - 1, now_ts)
+    ref_end = min(end_ts, now_ts)
     if ref_end - end[0] > 2 * 86400:
         days = (ref_end - end[0]) // 86400
         res["alertes"].append(f"relevé de fin vieux de {days} j (trou de collecte)")
@@ -185,10 +192,10 @@ def _detect_ruptures(conn, series_id: str, start_ts: int, end_ts: int,
              WHERE series_id = ? AND ts BETWEEN ? AND ?
              GROUP BY day ORDER BY day
             """,
-            (series_id, start_ts, end_ts - 1),
+            (series_id, start_ts, end_ts),
         ).fetchall()
     else:
-        rows = db.query_daily_last(conn, series_id, start_ts, end_ts - 1)
+        rows = db.query_daily_last(conn, series_id, start_ts, end_ts)
     out = []
     for i in range(1, len(rows)):
         prev_value = rows[i - 1][1]

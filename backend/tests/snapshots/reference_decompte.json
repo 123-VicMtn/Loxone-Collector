@@ -2,16 +2,16 @@
  "csv 2026-09": [
   "Électricité",
   "Mois;Zone;Consommation totale (kWh);Solaire (kWh);Réseau (kWh);Buanderie (kWh);État",
-  "Septembre 2026;App 1;332,60;128,45;204,15;18,00;facturable",
-  "Septembre 2026;App 2;460,20;197,14;263,06;12,00;facturable",
-  "Septembre 2026;Communs;179,75;77,07;102,68;;facturable",
-  "Septembre 2026;Total immeuble;972,55;402,66;569,89;30,00;",
+  "Septembre 2026;App 1;333,00;128,45;204,55;18,00;facturable",
+  "Septembre 2026;App 2;460,80;197,14;263,66;12,00;facturable",
+  "Septembre 2026;Communs;150,00;77,07;72,93;;facturable",
+  "Septembre 2026;Total immeuble;943,80;402,66;541,14;30,00;",
   "",
   "Chauffage",
   "Mois;Zone;Compteur;Index début (kWh th);Index fin (kWh th);Énergie (kWh th);État",
-  "Septembre 2026;App 1;Chauffage App 1;2200,300;2308,150;107,85;facturable",
-  "Septembre 2026;App 2;Chauffage App 2;2600,500;2780,250;179,75;facturable",
-  "Septembre 2026;Total immeuble;;;;287,60;",
+  "Septembre 2026;App 1;Chauffage App 1;2200,300;2308,300;108,00;facturable",
+  "Septembre 2026;App 2;Chauffage App 2;2600,500;2780,500;180,00;facturable",
+  "Septembre 2026;Total immeuble;;;;288,00;",
   "",
   "Eau chaude",
   "Mois;Zone;Compteur;Index début (m³);Index fin (m³);Volume (m³);État",
@@ -27,24 +27,24 @@
   "",
   "Récapitulatif (CHF)",
   "Zone;Électricité TTC;Chauffage TTC;Eau chaude TTC;Buanderie TTC;Total HT;TVA;Total TTC",
-  "App 1;87,82;;;37,86;;;",
-  "App 2;115,42;;;25,24;;;",
-  "Communs;40,85;;;;38,77;2,08;40,85",
+  "App 1;87,93;;;37,86;;;",
+  "App 2;115,58;;;25,24;;;",
+  "Communs;32,81;;;;31,33;1,48;32,81",
   "Total immeuble;;;;;;;"
  ],
  "csv 2026-10": [
   "Électricité",
   "Mois;Zone;Consommation totale (kWh);Solaire (kWh);Réseau (kWh);Buanderie (kWh);État",
-  "Octobre 2026;App 1;344,10;117,94;226,16;18,00;facturable",
+  "Octobre 2026;App 1;344,50;118,07;226,43;18,00;facturable",
   "Octobre 2026;App 2;;;;12,00;données incomplètes",
-  "Octobre 2026;Communs;186,00;71,80;114,20;;facturable",
-  "Octobre 2026;Total immeuble;530,10;189,74;340,36;30,00;",
+  "Octobre 2026;Communs;156,25;71,90;84,35;;facturable",
+  "Octobre 2026;Total immeuble;500,75;189,97;310,78;30,00;",
   "",
   "Chauffage",
   "Mois;Zone;Compteur;Index début (kWh th);Index fin (kWh th);Énergie (kWh th);État",
-  "Octobre 2026;App 1;Chauffage App 1;2308,300;2754,700;446,40;facturable",
-  "Octobre 2026;App 2;Chauffage App 2;2780,500;3524,500;744,00;facturable",
-  "Octobre 2026;Total immeuble;;;;1190,40;",
+  "Octobre 2026;App 1;Chauffage App 1;2308,300;2755,300;447,00;facturable",
+  "Octobre 2026;App 2;Chauffage App 2;2780,500;3525,500;745,00;facturable",
+  "Octobre 2026;Total immeuble;;;;1192,00;",
   "",
   "Eau chaude",
   "Mois;Zone;Compteur;Index début (m³);Index fin (m³);Volume (m³);État",
@@ -60,9 +60,9 @@
   "",
   "Récapitulatif (CHF)",
   "Zone;Électricité TTC;Chauffage TTC;Eau chaude TTC;Buanderie TTC;Total HT;TVA;Total TTC",
-  "App 1;91,98;;;37,86;;;",
+  "App 1;92,08;;;37,86;;;",
   "App 2;;;;25,24;;;",
-  "Communs;43,07;;;;40,76;2,31;43,07",
+  "Communs;35,02;;;;33,31;1,71;35,02",
   "Total immeuble;;;;;;;"
  ],
  "decompte": {
@@ -82,16 +82,16 @@
       "releve_debut": null,
       "releve_debut_ts": null,
       "releve_fin": 1000.0,
-      "releve_fin_ts": 1788210000
+      "releve_fin_ts": 1788213600
      },
      "taux_autoconsommation": null,
      "taux_autoproduction": null,
      "zones_incompletes": true
     },
     "2026-09": {
-     "achat_reseau": 569.8899999999999,
+     "achat_reseau": 571.1399999999996,
      "autoconsommation": 402.6600000000001,
-     "consommation_totale": 972.55,
+     "consommation_totale": 973.7999999999997,
      "en_cours": false,
      "injection": 394.91999999999985,
      "production": {
@@ -100,28 +100,28 @@
       "releve_debut": 1000.0,
       "releve_debut_ts": 1788213600,
       "releve_fin": 1797.58,
-      "releve_fin_ts": 1790802000
+      "releve_fin_ts": 1790805600
      },
      "taux_autoconsommation": 50.485217783796,
-     "taux_autoproduction": 41.40249858619095,
+     "taux_autoproduction": 41.3493530499076,
      "zones_incompletes": false
     },
     "2026-10": {
-     "achat_reseau": 340.36,
-     "autoconsommation": 189.74,
-     "consommation_totale": 530.1,
+     "achat_reseau": 340.78,
+     "autoconsommation": 189.97,
+     "consommation_totale": 530.75,
      "en_cours": false,
-     "injection": 281.2120000000002,
+     "injection": 280.9820000000002,
      "production": {
       "alertes": [],
       "kwh": 470.9520000000002,
       "releve_debut": 1797.58,
       "releve_debut_ts": 1790805600,
       "releve_fin": 2268.532,
-      "releve_fin_ts": 1793484000
+      "releve_fin_ts": 1793487600
      },
-     "taux_autoconsommation": 40.28860690686098,
-     "taux_autoproduction": 35.79324655725335,
+     "taux_autoconsommation": 40.337444155667654,
+     "taux_autoproduction": 35.79274611398964,
      "zones_incompletes": true
     },
     "2026-11": {
@@ -259,8 +259,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 1300.7,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 1301.1,
+       "releve_fin_ts": 1788213600
       },
       "en_cours": false,
       "facturable": false,
@@ -271,8 +271,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 1400.7,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 1401.1,
+       "releve_fin_ts": 1788213600
       },
       "solaire": {
        "alertes": [
@@ -282,7 +282,7 @@
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": 1500.0,
-       "releve_fin_ts": 1788210000
+       "releve_fin_ts": 1788213600
       },
       "taux_autoproduction": null,
       "total": null
@@ -291,21 +291,21 @@
       "alertes": [],
       "controle": {
        "alertes": [],
-       "kwh": 332.60000000000014,
+       "kwh": 333.0,
        "releve_debut": 1301.1,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 1633.7,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 1634.1,
+       "releve_fin_ts": 1790805600
       },
       "en_cours": false,
       "facturable": true,
       "reseau": {
        "alertes": [],
-       "kwh": 204.14800000000014,
+       "kwh": 204.548,
        "releve_debut": 1401.1,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 1605.248,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 1605.648,
+       "releve_fin_ts": 1790805600
       },
       "solaire": {
        "alertes": [],
@@ -313,26 +313,26 @@
        "releve_debut": 1500.0,
        "releve_debut_ts": 1788213600,
        "releve_fin": 1628.452,
-       "releve_fin_ts": 1790802000
+       "releve_fin_ts": 1790805600
       },
-      "taux_autoproduction": 38.620565243535765,
-      "total": 332.60000000000014
+      "taux_autoproduction": 38.574174174174175,
+      "total": 333.0
      },
      "2026-10": {
       "alertes": [],
       "controle": {
        "alertes": [],
-       "kwh": 344.10000000000014,
+       "kwh": 344.5,
        "releve_debut": 1634.1,
        "releve_debut_ts": 1790805600,
-       "releve_fin": 1978.2,
-       "releve_fin_ts": 1793484000
+       "releve_fin": 1978.6,
+       "releve_fin_ts": 1793487600
       },
       "en_cours": false,
       "facturable": true,
       "reseau": {
        "alertes": [],
-       "kwh": 226.16000000000003,
+       "kwh": 226.43,
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": null,
@@ -340,14 +340,14 @@
       },
       "solaire": {
        "alertes": [],
-       "kwh": 117.94,
+       "kwh": 118.07,
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": null,
        "releve_fin_ts": null
       },
-      "taux_autoproduction": 34.27492008137169,
-      "total": 344.1
+      "taux_autoproduction": 34.27285921625544,
+      "total": 344.5
      },
      "2026-11": {
       "alertes": [
@@ -430,8 +430,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 1600.8,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 1601.4,
+       "releve_fin_ts": 1788213600
       },
       "en_cours": false,
       "facturable": false,
@@ -442,8 +442,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 1700.8,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 1701.4,
+       "releve_fin_ts": 1788213600
       },
       "solaire": {
        "alertes": [
@@ -453,7 +453,7 @@
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": 1800.0,
-       "releve_fin_ts": 1788210000
+       "releve_fin_ts": 1788213600
       },
       "taux_autoproduction": null,
       "total": null
@@ -462,21 +462,21 @@
       "alertes": [],
       "controle": {
        "alertes": [],
-       "kwh": 460.1999999999998,
+       "kwh": 460.7999999999997,
        "releve_debut": 1601.4,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 2061.6,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 2062.2,
+       "releve_fin_ts": 1790805600
       },
       "en_cours": false,
       "facturable": true,
       "reseau": {
        "alertes": [],
-       "kwh": 263.0619999999999,
+       "kwh": 263.6619999999998,
        "releve_debut": 1701.4,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 1964.462,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 1965.062,
+       "releve_fin_ts": 1790805600
       },
       "solaire": {
        "alertes": [],
@@ -484,10 +484,10 @@
        "releve_debut": 1800.0,
        "releve_debut_ts": 1788213600,
        "releve_fin": 1997.138,
-       "releve_fin_ts": 1790802000
+       "releve_fin_ts": 1790805600
       },
-      "taux_autoproduction": 42.83746197305519,
-      "total": 460.1999999999998
+      "taux_autoproduction": 42.781684027777786,
+      "total": 460.7999999999997
      },
      "2026-10": {
       "alertes": [
@@ -500,8 +500,8 @@
        "kwh": null,
        "releve_debut": 2062.2,
        "releve_debut_ts": 1790805600,
-       "releve_fin": 178.6,
-       "releve_fin_ts": 1793484000,
+       "releve_fin": 179.2,
+       "releve_fin_ts": 1793487600,
        "ruptures": [
         {
          "apres": 25.6,
@@ -603,7 +603,8 @@
      "2026-08": {
       "alertes": [
        "réseau : pas de relevé avant le début de la période",
-       "solaire : pas de relevé avant le début de la période"
+       "solaire : pas de relevé avant le début de la période",
+       "buanderie à déduire incalculable (relevé manquant : CEnergieApp1 (total), CEnergieApp2 (total))"
       ],
       "controle": {
        "alertes": [
@@ -612,8 +613,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 1900.25,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 1900.5,
+       "releve_fin_ts": 1788213600
       },
       "en_cours": false,
       "facturable": false,
@@ -624,8 +625,8 @@
        "kwh": null,
        "releve_debut": null,
        "releve_debut_ts": null,
-       "releve_fin": 2000.25,
-       "releve_fin_ts": 1788210000
+       "releve_fin": 2000.5,
+       "releve_fin_ts": 1788213600
       },
       "solaire": {
        "alertes": [
@@ -635,57 +636,63 @@
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": 2100.0,
-       "releve_fin_ts": 1788210000
+       "releve_fin_ts": 1788213600
       },
       "taux_autoproduction": null,
       "total": null
      },
      "2026-09": {
-      "alertes": [],
+      "alertes": [
+       "buanderie déduite (30.00 kWh, facturée aux zones)"
+      ],
+      "buanderie_deduite": 30.0,
       "controle": {
        "alertes": [],
-       "kwh": 179.75,
+       "kwh": 180.0,
        "releve_debut": 1900.5,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 2080.25,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 2080.5,
+       "releve_fin_ts": 1790805600
       },
       "en_cours": false,
       "facturable": true,
       "reseau": {
        "alertes": [],
-       "kwh": 102.67999999999984,
+       "kwh": 72.93,
        "releve_debut": 2000.5,
        "releve_debut_ts": 1788213600,
-       "releve_fin": 2103.18,
-       "releve_fin_ts": 1790802000
+       "releve_fin": 2103.43,
+       "releve_fin_ts": 1790805600
       },
       "solaire": {
        "alertes": [],
-       "kwh": 77.07000000000016,
+       "kwh": 77.07,
        "releve_debut": 2100.0,
        "releve_debut_ts": 1788213600,
        "releve_fin": 2177.07,
-       "releve_fin_ts": 1790802000
+       "releve_fin_ts": 1790805600
       },
-      "taux_autoproduction": 42.876216968011214,
-      "total": 179.75
+      "taux_autoproduction": 51.379999999999995,
+      "total": 150.0
      },
      "2026-10": {
-      "alertes": [],
+      "alertes": [
+       "buanderie déduite (30.00 kWh, facturée aux zones)"
+      ],
+      "buanderie_deduite": 30.0,
       "controle": {
        "alertes": [],
-       "kwh": 186.0,
+       "kwh": 186.25,
        "releve_debut": 2080.5,
        "releve_debut_ts": 1790805600,
-       "releve_fin": 2266.5,
-       "releve_fin_ts": 1793484000
+       "releve_fin": 2266.75,
+       "releve_fin_ts": 1793487600
       },
       "en_cours": false,
       "facturable": true,
       "reseau": {
        "alertes": [],
-       "kwh": 114.2,
+       "kwh": 84.35,
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": null,
@@ -693,14 +700,14 @@
       },
       "solaire": {
        "alertes": [],
-       "kwh": 71.8,
+       "kwh": 71.9,
        "releve_debut": null,
        "releve_debut_ts": null,
        "releve_fin": null,
        "releve_fin_ts": null
       },
-      "taux_autoproduction": 38.60215053763441,
-      "total": 186.0
+      "taux_autoproduction": 46.016,
+      "total": 156.25
      },
      "2026-11": {
       "alertes": [
@@ -708,6 +715,7 @@
        "réseau : relevé de fin vieux de 4 j (trou de collecte)",
        "solaire : relevé de fin vieux de 4 j (trou de collecte)"
       ],
+      "buanderie_deduite": 0.0,
       "controle": {
        "alertes": [
         "relevé de fin vieux de 4 j (trou de collecte)"
@@ -888,7 +896,7 @@
     null
    ],
    [
-    "Cette énergie passe par le compteur des Communs : elle n'est pas dans la consommation électrique du lot, et n'est pas déduite des Communs.",
+    "Cette énergie passe par le compteur des Communs et en est déduite : elle n'est pas dans la consommation électrique de la zone.",
     null,
     null,
     null,
@@ -943,16 +951,16 @@
     "App 1",
     "Chauffage App 1",
     2200.3,
-    2308.15,
-    107.85,
+    2308.3,
+    108,
     "facturable"
    ],
    [
     "App 2",
     "Chauffage App 2",
     2600.5,
-    2780.25,
-    179.75,
+    2780.5,
+    180,
     "facturable"
    ],
    [
@@ -960,7 +968,7 @@
     null,
     null,
     null,
-    287.6,
+    288,
     null
    ],
    [
@@ -1235,7 +1243,7 @@
    ],
    [
     "App 1",
-    87.82,
+    87.93,
     null,
     null,
     37.86,
@@ -1245,7 +1253,7 @@
    ],
    [
     "App 2",
-    115.42,
+    115.58,
     null,
     null,
     25.24,
@@ -1255,17 +1263,17 @@
    ],
    [
     "Communs",
-    40.85,
+    32.81,
     null,
     null,
     null,
-    38.77,
-    2.08,
-    40.85
+    31.33,
+    1.48,
+    32.81
    ],
    [
     "Total immeuble",
-    244.09,
+    236.32,
     null,
     null,
     63.1,
@@ -1294,7 +1302,7 @@
     null
    ],
    [
-    "Location de compteurs : 120,00 CHF HT par lot et par an, soit 10,00 CHF HT sur la période (lots seulement), comprise dans l'électricité.",
+    "Location de compteurs : 120,00 CHF HT par zone et par an, soit 10,00 CHF HT sur la période (ni les Communs, ni la PAC, ni les Salles Communes, ni la Wallbox), comprise dans l'électricité.",
     null,
     null,
     null,
@@ -1427,7 +1435,7 @@
     null
    ],
    [
-    "Location de compteurs (CHF HT par lot et par an)",
+    "Location de compteurs (CHF HT par zone et par an)",
     120,
     "depuis le 01.01.2026",
     null,
@@ -1480,54 +1488,54 @@
    ],
    [
     "App 1",
-    332.6,
+    333,
     128.45,
-    204.15,
+    204.55,
     18,
     21.84,
-    51.04,
+    51.14,
     10,
-    4.94,
-    87.82,
+    4.95,
+    87.93,
     "facturable"
    ],
    [
     "App 2",
-    460.2,
+    460.8,
     197.14,
-    263.06,
+    263.66,
     12,
     33.51,
-    65.77,
+    65.92,
     10,
-    6.14,
-    115.42,
+    6.15,
+    115.58,
     "facturable"
    ],
    [
     "Communs",
-    179.75,
+    150,
     77.07,
-    102.68,
+    72.93,
     null,
     13.1,
-    25.67,
+    18.23,
     null,
-    2.08,
-    40.85,
+    1.48,
+    32.81,
     "facturable"
    ],
    [
     "Total immeuble",
-    972.55,
+    943.8,
     402.66,
-    569.89,
+    541.14,
     30,
     68.45,
-    142.48,
+    135.29,
     20,
-    13.16,
-    244.09,
+    12.58,
+    236.32,
     null
    ],
    [
@@ -1544,7 +1552,7 @@
     null
    ],
    [
-    "Taux d'autoproduction : 41 % — part de la consommation couverte par le solaire autoconsommé.",
+    "Taux d'autoproduction : 43 % — part de la consommation couverte par le solaire autoconsommé.",
     null,
     null,
     null,
@@ -1583,7 +1591,7 @@
     null
    ],
    [
-    "La colonne Buanderie est l'électricité de la buanderie commune attribuée au lot (CEnergieAppXX). Elle passe par le compteur des Communs : elle n'est ni dans la consommation totale du lot, ni dans les montants de cet onglet, ni déduite des Communs. Elle est facturée dans l'onglet Buanderie.",
+    "La colonne Buanderie est l'électricité de la buanderie commune attribuée à la zone (CEnergieAppXX). Elle passe par le compteur des Communs et en est déduite (part réseau). Elle n'est ni dans la consommation totale de la zone, ni dans les montants de cet onglet : elle est facturée dans l'onglet Buanderie.",
     null,
     null,
     null,
@@ -1772,7 +1780,7 @@
     null
    ],
    [
-    "Cette énergie passe par le compteur des Communs : elle n'est pas dans la consommation électrique du lot, et n'est pas déduite des Communs.",
+    "Cette énergie passe par le compteur des Communs et en est déduite : elle n'est pas dans la consommation électrique de la zone.",
     null,
     null,
     null,
@@ -1827,16 +1835,16 @@
     "App 1",
     "Chauffage App 1",
     2308.3,
-    2754.7,
-    446.4,
+    2755.3,
+    447,
     "facturable"
    ],
    [
     "App 2",
     "Chauffage App 2",
     2780.5,
-    3524.5,
-    744,
+    3525.5,
+    745,
     "facturable"
    ],
    [
@@ -1844,7 +1852,7 @@
     null,
     null,
     null,
-    1190.4,
+    1192,
     null
    ],
    [
@@ -2119,7 +2127,7 @@
    ],
    [
     "App 1",
-    91.98,
+    92.08,
     null,
     null,
     37.86,
@@ -2139,17 +2147,17 @@
    ],
    [
     "Communs",
-    43.07,
+    35.02,
     null,
     null,
     null,
-    40.76,
-    2.31,
-    43.07
+    33.31,
+    1.71,
+    35.02
    ],
    [
     "Total immeuble",
-    135.05,
+    127.1,
     null,
     null,
     63.1,
@@ -2178,7 +2186,7 @@
     null
    ],
    [
-    "Location de compteurs : 120,00 CHF HT par lot et par an, soit 10,00 CHF HT sur la période (lots seulement), comprise dans l'électricité.",
+    "Location de compteurs : 120,00 CHF HT par zone et par an, soit 10,00 CHF HT sur la période (ni les Communs, ni la PAC, ni les Salles Communes, ni la Wallbox), comprise dans l'électricité.",
     null,
     null,
     null,
@@ -2321,7 +2329,7 @@
     null
    ],
    [
-    "Location de compteurs (CHF HT par lot et par an)",
+    "Location de compteurs (CHF HT par zone et par an)",
     120,
     "depuis le 01.01.2026",
     null,
@@ -2374,15 +2382,15 @@
    ],
    [
     "App 1",
-    344.1,
-    117.94,
-    226.16,
+    344.5,
+    118.07,
+    226.43,
     18,
-    20.05,
-    56.54,
+    20.07,
+    56.61,
     10,
-    5.39,
-    91.98,
+    5.4,
+    92.08,
     "facturable"
    ],
    [
@@ -2400,28 +2408,28 @@
    ],
    [
     "Communs",
-    186,
-    71.8,
-    114.2,
+    156.25,
+    71.9,
+    84.35,
     null,
-    12.21,
-    28.55,
+    12.22,
+    21.09,
     null,
-    2.31,
-    43.07,
+    1.71,
+    35.02,
     "facturable"
    ],
    [
     "Total immeuble",
-    530.1,
-    189.74,
-    340.36,
+    500.75,
+    189.97,
+    310.78,
     30,
-    32.26,
-    85.09,
+    32.29,
+    77.7,
     10,
-    7.7,
-    135.05,
+    7.11,
+    127.1,
     null
    ],
    [
@@ -2438,7 +2446,7 @@
     null
    ],
    [
-    "Taux d'autoproduction : 36 % — part de la consommation couverte par le solaire autoconsommé.",
+    "Taux d'autoproduction : 38 % — part de la consommation couverte par le solaire autoconsommé.",
     null,
     null,
     null,
@@ -2477,7 +2485,7 @@
     null
    ],
    [
-    "La colonne Buanderie est l'électricité de la buanderie commune attribuée au lot (CEnergieAppXX). Elle passe par le compteur des Communs : elle n'est ni dans la consommation totale du lot, ni dans les montants de cet onglet, ni déduite des Communs. Elle est facturée dans l'onglet Buanderie.",
+    "La colonne Buanderie est l'électricité de la buanderie commune attribuée à la zone (CEnergieAppXX). Elle passe par le compteur des Communs et en est déduite (part réseau). Elle n'est ni dans la consommation totale de la zone, ni dans les montants de cet onglet : elle est facturée dans l'onglet Buanderie.",
     null,
     null,
     null,
@@ -2490,7 +2498,7 @@
     null
    ],
    [
-    "Ces parts sont calculées. La consommation vient du compteur du lot, répartie selon le mix du bâtiment (production moins réinjection). Les séries Grid et Solaire du Miniserver ne sont pas utilisées.",
+    "Ces parts sont calculées. La consommation vient du compteur de la zone, répartie selon le mix du bâtiment (production moins réinjection). Les séries Grid et Solaire du Miniserver ne sont pas utilisées.",
     null,
     null,
     null,

@@ -505,12 +505,12 @@ watch(siteActif, (name) => {
         </p>
         <template v-if="estAdmin">
           <p v-if="repartitionMois.source === 'calculee'" class="mt-2 text-sm text-neutral-600">
-            Ces parts sont calculées. La consommation vient du compteur du lot,
+            Ces parts sont calculées. La consommation vient du compteur de la zone,
             répartie selon le mix du bâtiment (production moins réinjection).
             Les séries Grid et Solaire du Miniserver ne servent pas à ce décompte.
           </p>
           <p v-else-if="repartitionMois.source === 'mixte'" class="mt-2 text-sm text-neutral-600">
-            Selon le mois, ces parts sont calculées (compteur du lot réparti
+            Selon le mois, ces parts sont calculées (compteur de la zone réparti
             selon le mix du bâtiment) ou mesurées par le Miniserver. Le fichier
             Excel donne le détail mois par mois.
           </p>
