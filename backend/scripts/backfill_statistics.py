@@ -174,8 +174,8 @@ def main():
         total_hourly_rows += len(hourly)
         n_ok += 1
 
-        first_date = datetime.utcfromtimestamp(records[0][0]).date()
-        last_date = datetime.utcfromtimestamp(records[-1][0]).date()
+        first_date = datetime.fromtimestamp(records[0][0], timezone.utc).date()
+        last_date = datetime.fromtimestamp(records[-1][0], timezone.utc).date()
         print(f"    [{p.label}] {len(records)} enregistrement(s) brut(s) -> {len(hourly)} heure(s) "
               f"({first_date} -> {last_date})")
 

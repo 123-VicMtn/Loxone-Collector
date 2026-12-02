@@ -181,7 +181,7 @@ def main():
 
     def show(ts, values):
         try:
-            date_str = datetime.datetime.utcfromtimestamp(ts).isoformat()
+            date_str = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).isoformat()
         except (OSError, OverflowError, ValueError):
             date_str = f"(timestamp brut invalide en Unix epoch: {ts})"
         print(f"        {date_str} (ts brut {ts}) -> {values}")

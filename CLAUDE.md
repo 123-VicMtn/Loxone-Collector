@@ -2126,38 +2126,43 @@ cloud fiabilisé et aux remarques réservées à l'admin), backfill des
 courbes du 10/11.11 fait par l'utilisateur sur les quatre sites. Fait
 depuis : site sans compteur de PAC (Arlopy, Horizon) sans message
 « Pas de compteur de PAC » ; spinners de `/decompte` validés par
-l'utilisateur.
+l'utilisateur ; `backfill_statistics.py` et `fetch_statistics_sample.py`
+sans `datetime.utcfromtimestamp()` (déprécié en Python 3.12, avertissement
+dans l'image).
 
-1. **Sauvegarde du VPS en échec** (2026-12-02, à voir plus tard) :
-   `./deploy/backup.sh` répond « Error: database is locked ». Probablement
-   le `.backup` SQLite qui ne prend pas le verrou face au poller /
-   à la synchro en écriture (WAL) : piste `.timeout` (busy_timeout) dans
-   la commande sqlite3 du script, ou `VACUUM INTO`. Vérifier que le cron
-   de 2 h 30 réussit, lui (`backups/backup.log`).
-2. **`backfill_statistics.py`, ligne 177** : `datetime.utcfromtimestamp()`
-   est déprécié en Python 3.12 (DeprecationWarning dans l'image) ; passer
-   à `datetime.fromtimestamp(ts, timezone.utc)`. À faire plus tard.
-3. **Vérifier en compte `user`** sur la prod : décompte sans remarques
-   de fiabilité, page Communication.
-4. **La Calbasse, APP43** : compteur M-Bus bloqué à 245 kWh th depuis le
+1. **Sauvegarde du VPS lancée à la main en échec** (2026-12-02, à voir
+   plus tard) : `./deploy/backup.sh` répond « Error: database is
+   locked ». Le cron de 2 h 30, lui, produit une sauvegarde chaque jour
+   depuis le 18.11 (constat de l'utilisateur). Piste : `.backup` SQLite
+   qui ne prend pas le verrou face au poller / à la synchro en écriture
+   (WAL), à essayer avec `.timeout` (busy_timeout) dans la commande
+   sqlite3 du script, ou `VACUUM INTO`.
+2. **Vérifier en compte `user`** sur la prod : les remarques de
+   fiabilité de la page web sont bien masquées (vérifié par l'utilisateur
+   le 2026-12-02) ; **reste le classeur et le CSV du décompte**.
+3. **La Calbasse, APP43** (laissé de côté pour l'instant) : compteur M-Bus bloqué à 245 kWh th depuis le
    10.11 (22 kWh th comptés en novembre, alerte « à vérifier »).
    L'utilisateur demande si le locataire est parti et le chauffage
    coupé : garder les 22 kWh ou estimer.
-5. **La Calbasse, décompte de novembre** : à établir (APP41 et APP48
+4. **La Calbasse, décompte de novembre** : à établir (APP41 et APP48
    estimés, voir la dette technique du backlog), puis retirer cette dette
    technique.
-6. Sequoia : ligne Wallbox dès que `Wallbox Energizähler` bouge ;
-   `Communs sans PAC` en `hors-décompte` (pas `PAC déjà mesuré`) ; RCP
-   Loxone fausse depuis le 07.10 (installateur) ; solaire de la batterie
-   non attribué aux lots (à décider).
-7. Arlopy : l'application facture encore Réseau + Solaire du Miniserver,
+5. Sequoia : ligne Wallbox dès que `Wallbox Energizähler` bouge ;
+   `Communs sans PAC` en `hors-décompte` (pas `PAC déjà mesuré`).
+   **RCP Loxone et part solaire corrigées dans Loxone Config** (annoncé
+   par l'utilisateur le 2026-12-02, date de la correction non précisée,
+   pas encore vérifié dans les données) : l'audit de `repartition.py`
+   juge chaque mois ; un mois propre repasse seul sur les séries du
+   Miniserver s'il respecte `SEUIL_ECART_SOLAIRE_PCT` (5 %). À vérifier
+   sur décembre.
+6. Arlopy : l'application facture encore Réseau + Solaire du Miniserver,
    les classeurs du 02.11 les compteurs des lots (à décider).
-8. Fiabilité de la collecte (section du 2026-11-24 : WireGuard, bascule,
+7. Fiabilité de la collecte (section du 2026-11-24 : WireGuard, bascule,
    rattrapage automatique des courbes) et vérifications de La Calbasse
    (section du 2026-11-10).
-9. Finir le déploiement : test de restauration (`~/restore-test`),
+8. Finir le déploiement : test de restauration (`~/restore-test`),
    UptimeRobot, phase G.
-10. La liste numérotée de l'utilisateur : renommage des sites dans Loxone
+9. La liste numérotée de l'utilisateur : renommage des sites dans Loxone
    Config (point 12), installateur (point 11), liaison de compteurs
    (point 1).
 
