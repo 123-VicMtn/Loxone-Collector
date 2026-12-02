@@ -387,3 +387,18 @@ def test_collecte_desactivee_sans_poller(tmp_path, monkeypatch):
         monkeypatch.setattr(app_module, "load_config", lambda _chemin, cfg=cfg: cfg)
         app_module.create_app("config.yaml")
     assert [c.collecte_active for c in demarrages] == [True]
+
+
+def test_remarques_de_fiabilite_reservees_a_l_admin(client_admin, client_user):
+    """Relevés incomplets (et points d'attention) : admin seulement
+    (décision de l'utilisateur, 2026-12-02), comme la méthode des parts."""
+    def texte(client):
+        res = client.get(f"/api/decompte/export.xlsx?miniserver={ref.SITE}&mois=2026-10")
+        assert res.status_code == 200
+        wb = openpyxl.load_workbook(io.BytesIO(res.data))
+        return "\n".join(str(c.value) for ws in wb for row in ws.iter_rows() for c in row if c.value)
+    admin, user = texte(client_admin), texte(client_user)
+    assert "Relevés incomplets" in admin
+    assert "Relevés incomplets" not in user
+    assert "Points d'attention" not in user
+    assert "rupture" not in user.lower()

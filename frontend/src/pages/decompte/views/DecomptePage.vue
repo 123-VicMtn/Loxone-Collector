@@ -179,8 +179,12 @@ const periodeCouverture = computed(() => {
   return fmtPeriodBounds(selectedPeriod.value)
 })
 
+/** Relevés manquants de la période : admin seulement (décision de
+ * l'utilisateur, 2026-12-02 : les remarques sur la fiabilité du décompte
+ * ne sont pas montrées à un `user`). Vide pour un `user` : ni encadré
+ * sous le tableau, ni confirmation avant le téléchargement. */
 const relevesManquants = computed<ReleveManquant[]>(() => {
-  if (!affiche.value || !vueKey.value) return []
+  if (!estAdmin.value || !affiche.value || !vueKey.value) return []
   const out: ReleveManquant[] = []
   for (const z of affiche.value.zones) {
     const e = z.periodes[vueKey.value]
@@ -371,7 +375,7 @@ watch(siteActif, (name) => {
     <div class="space-y-6">
 
     <GlobalBanner
-      v-if="payload && !loading && !empty"
+      v-if="estAdmin && payload && !loading && !empty"
       :payload="affiche ?? payload"
       :period-key="affiche ? vueKey : periodeKey"
     />

@@ -2067,6 +2067,22 @@ heures de machines, Communs − PAC toujours au moins égal à M1-M6).
   Statistics s'arrêtent au 02.11 parce qu'ils ne sont pas des séries du
   décompte (seul le backfill manuel les avait importées).
 
+## Remarques de fiabilité réservées à l'admin — 2026-12-02
+
+Décision de l'utilisateur, dans la suite de « Méthode des parts réservée
+à l'admin » (2026-10-29) : un `user` ne voit aucune remarque sur la
+fiabilité du décompte. Pour lui, sur `/decompte` : plus de bandeau
+(« Relevés pas à jour », « Des relevés manquent sur … »), plus
+d'encadré « Relevés incomplets » sous le tableau ni de confirmation
+« Établir le décompte en l'état » avant le téléchargement, plus
+d'alertes au survol du badge « données ». Dans le classeur (paramètre
+`admin` de `build_decompte_workbook` / `export_csv_lignes`, ex-`methode`) :
+plus de section « Relevés incomplets » (Électricité, Chauffage, Eau chaude,
+Buanderie) ni « Points d'attention » (index identiques). Restent visibles
+pour tous : la colonne État (« données incomplètes »), les explications
+de lecture (case vide ≠ zéro, buanderie, PAC, montants HT). L'API renvoie
+toujours tout ; la référence (prise en admin) est inchangée.
+
 ## Accès cloud Loxone fiabilisé — 2026-12-02
 
 Sequoia est resté muet sur le VPS de 3 h 30 jusqu'en fin de matinée,

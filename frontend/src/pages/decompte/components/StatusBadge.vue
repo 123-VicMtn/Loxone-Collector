@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { authState } from '@shared/auth'
 import type { ZonePeriod } from '../types/decompte'
 
 const props = defineProps<{ entry: ZonePeriod }>()
@@ -12,7 +13,9 @@ const variants: Record<string, string> = {
 function status(): { text: string; variant: keyof typeof variants; title?: string } {
   if (props.entry.facturable) return { text: 'facturable', variant: 'ok' }
   if (props.entry.en_cours) return { text: 'mois en cours', variant: 'pending' }
-  return { text: 'données', variant: 'bad', title: props.entry.alertes.join('\n') }
+  // Détail des alertes au survol : admin seulement (2026-12-02).
+  const title = authState.role === 'admin' ? props.entry.alertes.join('\n') : undefined
+  return { text: 'données', variant: 'bad', title }
 }
 </script>
 

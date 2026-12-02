@@ -209,7 +209,7 @@ def _releves_manquants(entries: list) -> list[str]:
 
 
 def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
-                    postes: dict | None = None, methode: bool = True) -> list[tuple[str, str]]:
+                    postes: dict | None = None, admin: bool = True) -> list[tuple[str, str]]:
     notes: list[tuple[str, str]] = [(
         "Chaque zone est scindée en kWh achetés au réseau et kWh solaires "
         "autoconsommés. La consommation totale est leur somme.",
@@ -231,7 +231,7 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
         ))
     # Méthode des parts réseau / solaire : admin seulement (décision de
     # l'utilisateur, 2026-10-29), comme sur la page.
-    rep = repartition_du_mois(payload, period_key) if methode else {}
+    rep = repartition_du_mois(payload, period_key) if admin else {}
     if rep.get("source") == "calculee":
         notes.append((
             "Ces parts sont calculées. La consommation vient du compteur de la zone, "
@@ -287,7 +287,9 @@ def _notes_classeur(payload: dict, period_key: str, manquants: list[str],
             "Le total porte sur toutes les zones. Filtrer le tableau ne change pas ce total.",
             "note",
         ))
-    if manquants:
+    # Remarques sur la fiabilité des relevés : admin seulement (décision de
+    # l'utilisateur, 2026-12-02), comme la méthode des parts.
+    if manquants and admin:
         notes.append(("Relevés incomplets", "head"))
         notes.extend((ligne, "note") for ligne in manquants)
     return notes
@@ -783,9 +785,11 @@ def _ecrire_onglet_poste(wb: Workbook, nom: str, titre: str, sous: str, infos: l
 
 
 def _ecrire_onglets_postes(wb: Workbook, postes: dict, c: dict | None, site: str, label: str,
-                           couverture: str, libelle: str = "Total immeuble") -> None:
+                           couverture: str, libelle: str = "Total immeuble",
+                           admin: bool = True) -> None:
     """Onglets Chauffage, Eau chaude et Buanderie. Un onglet n'est créé que
-    si le site a des compteurs de ce poste.
+    si le site a des compteurs de ce poste. Relevés incomplets et points
+    d'attention (`admin`) : admin seulement.
 
     Chauffage et eau chaude : le coût est l'électricité de la PAC, réparti
     selon la clé (page Paramètres) puis au prorata des quantités de chaque
@@ -862,8 +866,9 @@ def _ecrire_onglets_postes(wb: Workbook, postes: dict, c: dict | None, site: str
             "Une case vide n'est pas un zéro : le relevé manque, et le total "
             "ne compte que les relevés présents.", "note",
         ))
-        notes += _index_identiques(lignes)
-        notes += _notes_manquants(lignes, lambda ln: f"{ln['zone']} — {ln['compteur']}")
+        if admin:
+            notes += _index_identiques(lignes)
+            notes += _notes_manquants(lignes, lambda ln: f"{ln['zone']} — {ln['compteur']}")
         _ecrire_onglet_poste(
             wb, titre, f"{titre} — {site}" if site else titre, f"{label}  ·  {couverture}",
             infos, (colonnes, rows, [libelle, "", None, None, total_qte, ""]), repartition,
@@ -910,7 +915,8 @@ def _ecrire_onglets_postes(wb: Workbook, postes: dict, c: dict | None, site: str
             "Décompte à partir du 17.07.2026, mise en service de la buanderie. "
             "Avant, l'énergie s'incrémentait sur toutes les zones sans cycle.", "note",
         ))
-    notes += _notes_manquants(lignes, lambda ln: ln["zone"])
+    if admin:
+        notes += _notes_manquants(lignes, lambda ln: ln["zone"])
     _ecrire_onglet_poste(
         wb, "Buanderie", f"Buanderie — {site}" if site else "Buanderie",
         f"{label}  ·  {couverture}", infos, (colonnes, rows, total), None,
@@ -919,9 +925,9 @@ def _ecrire_onglets_postes(wb: Workbook, postes: dict, c: dict | None, site: str
 
 
 def _ecrire_onglet_detail(wb: Workbook, payload: dict, site: str, label: str,
-                          couverture: str, methode: bool = True) -> None:
+                          couverture: str, admin: bool = True) -> None:
     """Une ligne par mois et par zone, quand l'export couvre plusieurs mois.
-    Colonne « Parts réseau / solaire » seulement avec `methode`."""
+    Colonne « Parts réseau / solaire » seulement avec `admin`."""
     lignes = lignes_detail(payload)
     if not lignes:
         return
@@ -944,7 +950,7 @@ def _ecrire_onglet_detail(wb: Workbook, payload: dict, site: str, label: str,
         ("Le tableau peut se filtrer par zone : la somme de ses mois est sa ligne "
          "de l'onglet Électricité.", "note"),
     ]
-    if not methode:
+    if not admin:
         del colonnes[5]
         rows = [row[:5] + row[6:] for row in rows]
         del notes[1]
@@ -1013,7 +1019,7 @@ def _ecrire_onglet_frais(wb: Workbook, c: dict | None, zones: dict[str, tuple[st
 
 
 def build_decompte_workbook(payload: dict, period_key: str, site: str, conn=None,
-                            methode: bool = True) -> Workbook:
+                            admin: bool = True) -> Workbook:
     """Classeur du mois choisi, ouvrable tel quel.
 
     Onglets : Récapitulatif (montants par zone, si `payload["chiffrage"]`),
@@ -1025,8 +1031,10 @@ def build_decompte_workbook(payload: dict, period_key: str, site: str, conn=None
 
     Les chiffres sont ceux de `export_lignes` (donc de la page), arrondis
     au centième de kWh pour que la somme des lignes égale le total affiché.
-    `methode` : dire comment les parts réseau / solaire sont obtenues
-    (notes, colonne du détail par mois) ; admin seulement.
+    `admin` : dire comment les parts réseau / solaire sont obtenues (notes,
+    colonne du détail par mois) et signaler les relevés incomplets et
+    points d'attention. Un `user` ne voit ni l'un ni l'autre (décisions de
+    l'utilisateur du 2026-10-29 et du 2026-12-02).
 
     Lève KeyError si le mois n'a aucune zone.
     """
@@ -1182,14 +1190,15 @@ def build_decompte_workbook(payload: dict, period_key: str, site: str, conn=None
              ln["ttc"], ln.get("par_unite")] for ln in pac], None, filtre=False) + 2
 
     last_row = _ecrire_notes(
-        ws, notes_row, _notes_classeur(payload, period_key, manquants, postes, methode), ncol,
+        ws, notes_row, _notes_classeur(payload, period_key, manquants, postes, admin), ncol,
         sum(largeurs.values()),
     )
     _mise_en_page(ws, ncol, last_row, header_row, site, label, "Électricité · kWh et CHF")
 
-    _ecrire_onglet_detail(wb, payload, site, label, couverture, methode)
+    _ecrire_onglet_detail(wb, payload, site, label, couverture, admin)
     if postes:
-        _ecrire_onglets_postes(wb, postes, c, site, label, couverture, libelle_total(payload))
+        _ecrire_onglets_postes(wb, postes, c, site, label, couverture, libelle_total(payload),
+                               admin)
     _ecrire_onglet_frais(
         wb, c, {z.get("zone"): (ln["zone"], first_data + i)
                 for i, ((z, _e), ln) in enumerate(zip(entries, lignes))},
