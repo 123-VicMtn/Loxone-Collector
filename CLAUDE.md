@@ -2121,40 +2121,42 @@ d'accès SSH depuis la session) : cause la plus probable, pas prouvée.
 
 ## Prochaine étape prévue
 
-Mis à jour en fin de session le 2026-11-24 : la page Paramètres (étapes
-1 à 6), le chauffage de novembre de La Calbasse et les squelettes
-DaisyUI sont commités, **pas encore déployés**.
+Mis à jour le 2026-12-02. Déployé sur le VPS ce jour (jusqu'à l'accès
+cloud fiabilisé et aux remarques réservées à l'admin), backfill des
+courbes du 10/11.11 fait par l'utilisateur sur les quatre sites. Fait
+depuis : site sans compteur de PAC (Arlopy, Horizon) sans message
+« Pas de compteur de PAC » ; spinners de `/decompte` validés par
+l'utilisateur.
 
-1. **Site sans compteur de PAC** (Arlopy, Horizon) : ni ligne PAC ni
-   message. C'est attendu (décision de l'utilisateur, 2026-11-24) :
-   retirer « Pas de compteur de PAC : chauffage et eau chaude sans
-   montant. » de `chiffrage.calculer_montants` (et son test), le coût de
-   la chaleur reste simplement vide.
-2. **Déployer sur le VPS** : `./deploy/backup.sh`, push, puis sur le VPS
-   `git pull && docker compose up -d --build`.
-3. **Backfill des courbes sur le VPS** (trou de l'accès cloud bloqué du
-   11 au 24.11), après le déploiement, depuis `/srv/loxone-collector` :
-   `docker compose exec api python scripts/backfill_statistics.py
-   config.yaml "La Calbasse" --since 2026-11-10`, puis la même commande
-   avec `--since 2026-11-11` pour `Arlopy`, `Horizon` et `Sequoia`
-   (`--dry-run` d'abord si besoin). N'écrase aucune heure du poller.
+1. **Sauvegarde du VPS en échec** (2026-12-02, à voir plus tard) :
+   `./deploy/backup.sh` répond « Error: database is locked ». Probablement
+   le `.backup` SQLite qui ne prend pas le verrou face au poller /
+   à la synchro en écriture (WAL) : piste `.timeout` (busy_timeout) dans
+   la commande sqlite3 du script, ou `VACUUM INTO`. Vérifier que le cron
+   de 2 h 30 réussit, lui (`backups/backup.log`).
+2. **`backfill_statistics.py`, ligne 177** : `datetime.utcfromtimestamp()`
+   est déprécié en Python 3.12 (DeprecationWarning dans l'image) ; passer
+   à `datetime.fromtimestamp(ts, timezone.utc)`. À faire plus tard.
+3. **Vérifier en compte `user`** sur la prod : décompte sans remarques
+   de fiabilité, page Communication.
 4. **La Calbasse, APP43** : compteur M-Bus bloqué à 245 kWh th depuis le
    10.11 (22 kWh th comptés en novembre, alerte « à vérifier »).
-   L'utilisateur demande à l'administrateur si le locataire est parti et
-   le chauffage coupé : garder les 22 kWh ou estimer.
-5. **La Calbasse, décompte de novembre** : à établir après le 30.11
-   (APP41 et APP48 estimés, voir la dette technique du backlog), puis
-   retirer cette dette technique.
-6. Sequoia : vérifier la ligne Wallbox dès que `Wallbox Energizähler`
-   bouge (ses kWh sont peut-être aussi dans les compteurs des lots) ;
-   `Communs sans PAC` peut passer en `hors-décompte` (pas `PAC déjà
-   mesuré`).
-7. Non vu en navigateur (démo sans Statistics) : les spinners
-   d'« Actualiser » et des téléchargements de `/decompte`. À regarder
-   après le déploiement.
-8. Fiabilité de la collecte (section du 2026-11-24) et vérifications de
-   La Calbasse (section du 2026-11-10).
-9. Finir le déploiement (test de restauration, UptimeRobot, phase G).
+   L'utilisateur demande si le locataire est parti et le chauffage
+   coupé : garder les 22 kWh ou estimer.
+5. **La Calbasse, décompte de novembre** : à établir (APP41 et APP48
+   estimés, voir la dette technique du backlog), puis retirer cette dette
+   technique.
+6. Sequoia : ligne Wallbox dès que `Wallbox Energizähler` bouge ;
+   `Communs sans PAC` en `hors-décompte` (pas `PAC déjà mesuré`) ; RCP
+   Loxone fausse depuis le 07.10 (installateur) ; solaire de la batterie
+   non attribué aux lots (à décider).
+7. Arlopy : l'application facture encore Réseau + Solaire du Miniserver,
+   les classeurs du 02.11 les compteurs des lots (à décider).
+8. Fiabilité de la collecte (section du 2026-11-24 : WireGuard, bascule,
+   rattrapage automatique des courbes) et vérifications de La Calbasse
+   (section du 2026-11-10).
+9. Finir le déploiement : test de restauration (`~/restore-test`),
+   UptimeRobot, phase G.
 10. La liste numérotée de l'utilisateur : renommage des sites dans Loxone
    Config (point 12), installateur (point 11), liaison de compteurs
    (point 1).

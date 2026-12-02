@@ -1320,26 +1320,6 @@
     null,
     null,
     null
-   ],
-   [
-    "À compléter",
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   [
-    "Pas de compteur de PAC : chauffage et eau chaude sans montant.",
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
    ]
   ],
   "Électricité": [
@@ -2217,16 +2197,6 @@
    ],
    [
     "App 2 : relevé électrique incomplet.",
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ],
-   [
-    "Pas de compteur de PAC : chauffage et eau chaude sans montant.",
     null,
     null,
     null,

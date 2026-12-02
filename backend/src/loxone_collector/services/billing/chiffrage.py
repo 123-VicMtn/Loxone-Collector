@@ -196,10 +196,11 @@ def calculer_montants(entrees: dict, valeurs: dict, fraction: float) -> dict:
     chauffage = eau_chaude = None
     a_chaleur = bool(entrees.get("chauffage") or entrees.get("eau_chaude"))
     part = valeurs.get("pac_part_chauffage")
-    if a_chaleur:
-        if not any(z["zone"] == ZONE_PAC for z in entrees.get("zones") or []):
-            messages.append("Pas de compteur de PAC : chauffage et eau chaude sans montant.")
-        elif part is None:
+    # Site sans PAC (Arlopy, Horizon) : coût de la chaleur vide, sans message
+    # (décision de l'utilisateur, 2026-11-24).
+    a_pac = any(z["zone"] == ZONE_PAC for z in entrees.get("zones") or [])
+    if a_chaleur and a_pac:
+        if part is None:
             messages.append("Part du coût de la PAC au chauffage non renseignée : "
                             "chauffage et eau chaude sans montant.")
         elif pac is not None:

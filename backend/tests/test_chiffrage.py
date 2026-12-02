@@ -165,7 +165,7 @@ def test_site_sans_pac():
     entrees["zones"] = [z for z in entrees["zones"] if z["zone"] != "PAC"]
     res = mt.calculer_montants(entrees, VALEURS, UN_MOIS)
     assert res["chauffage"] is None
-    assert any("Pas de compteur de PAC" in msg for msg in res["messages"])
+    assert not any("PAC" in msg for msg in res["messages"])
 
 
 # --- Buanderie et frais (cas synthétique) -----------------------------------
