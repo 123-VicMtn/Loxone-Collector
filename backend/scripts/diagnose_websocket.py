@@ -50,12 +50,16 @@ def main():
 
     for ms in targets:
         print("=" * 70)
-        print(f"Miniserver '{ms.name}'  ->  {ms.scheme}://{ms.host}:{ms.port}")
+        # Hôte et port publiés par l'annuaire Loxone (comme le poller), pas
+        # ceux du yaml : le port du cloud change souvent.
+        client = client_for(ms)
+        host, port = client.host, client.port
+        print(f"Miniserver '{ms.name}'  ->  {ms.scheme}://{host}:{port}"
+              f"  (port : {client.acces_source}, config : {ms.port})")
 
         # 1) Structure via HTTP simple (fonctionne normalement même à
         #    distance) -> donne la liste des points attendus.
         print("\n  [1] Récupération de la structure (HTTP, /data/LoxAPP3.json)...")
-        client = client_for(ms)
         try:
             structure = client.fetch_structure()
             points = extract_measurable_points(
@@ -77,7 +81,7 @@ def main():
         t0 = time.time()
         try:
             values = fetch_live_values(
-                host=ms.host, port=ms.port, username=ms.username, password=ms.password,
+                host=host, port=port, username=ms.username, password=ms.password,
                 use_tls=(ms.scheme == "https"), token_dir=str(token_dir),
                 wanted_uuids=uuids, collect_seconds=collect_seconds, connect_timeout=15.0,
             )

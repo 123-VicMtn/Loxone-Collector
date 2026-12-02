@@ -2067,6 +2067,42 @@ heures de machines, Communs − PAC toujours au moins égal à M1-M6).
   Statistics s'arrêtent au 02.11 parce qu'ils ne sont pas des séries du
   décompte (seul le backfill manuel les avait importées).
 
+## Accès cloud Loxone fiabilisé — 2026-12-02
+
+Sequoia est resté muet sur le VPS de 3 h 30 jusqu'en fin de matinée,
+alors que le Miniserver répondait (structure et websocket OK depuis le
+Mac, 442/442 points en 2 s). Constats : le port publié par l'annuaire
+change souvent (53581, 44868, 23095 en un quart d'heure) ; l'annuaire
+limite les appels trop fréquents (481, et 418 en novembre) ; le client
+l'interrogeait à chaque construction (chaque poll, chaque minute, pour
+chaque site, plus la synchro et la courbe du jour) et, en cas de refus,
+retombait sur le port du yaml, fermé. Logs du VPS non consultés (pas
+d'accès SSH depuis la session) : cause la plus probable, pas prouvée.
+
+- `loxone/acces.py` : port publié **mémorisé** et réutilisé tant
+  qu'aucune connexion n'échoue ; un échec (`LoxoneConnexionError` dans
+  `LoxoneClient._get`, ou erreur websocket dans le poller) l'invalide et
+  la résolution suivante réinterroge l'annuaire. Annuaire qui refuse :
+  pauses de 2, 5, 10 puis 30 min (`ANNUAIRE_PAUSES_S`), dernier port connu
+  plutôt que celui du yaml. `client.acces_source` dit d'où vient le port.
+  `resolve_cloud_endpoint` reste, il passe par `acces.resoudre`.
+- Poller : un poll dont le port **mémorisé** est refusé est repris une
+  fois tout de suite, si l'annuaire donne un autre port. Après un échec,
+  le site est réessayé au bout de 1, 2, 5 puis 10 min (`POLL_PAUSES_S`,
+  jamais avant le cycle suivant), les autres sites continuent normalement.
+- État en mémoire du processus (le poller et l'API tournent dans le même),
+  vidé au redémarrage.
+- `/api/collecte` : par site, `echec_depuis_ts` (début de l'échec de
+  communication en cours, sinon null). Page Communication : une seule
+  ligne « Échec de communication depuis le …, nouvel essai
+  automatique. ». **Décision de l'utilisateur (2026-12-02) : ni cause, ni
+  disponibilité, ni historique des interruptions** (cela retire de la
+  crédibilité au système) ; le détail reste dans le log du serveur.
+- `scripts/diagnose_websocket.py` et `diagnose_auth.py` prennent le port
+  résolu (ils testaient le port du yaml et annonçaient un échec à tort).
+- Le 2026-12-02, un `app.py config.yaml` tournait aussi sur le Mac
+  (lancé à 9 h 29) : deux collecteurs, à éviter (voir en tête de fichier).
+
 ## Prochaine étape prévue
 
 Mis à jour en fin de session le 2026-11-24 : la page Paramètres (étapes

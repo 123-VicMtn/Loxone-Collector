@@ -20,6 +20,7 @@ import requests
 from requests.auth import HTTPBasicAuth
 
 from loxone_collector.config import load_config
+from loxone_collector.loxone import acces
 
 
 def main():
@@ -27,9 +28,12 @@ def main():
     cfg = load_config(config_path)
 
     for ms in cfg.miniservers:
-        base = f"{ms.scheme}://{ms.host}:{ms.port}"
+        # Port publié par l'annuaire Loxone (comme le poller), pas celui du
+        # yaml : le port du cloud change souvent.
+        host, port, source = acces.resoudre(ms.host, ms.port)
+        base = f"{ms.scheme}://{host}:{port}"
         print("=" * 70)
-        print(f"Miniserver '{ms.name}'  ->  {base}")
+        print(f"Miniserver '{ms.name}'  ->  {base}  (port : {source}, config : {ms.port})")
         print(f"  username chargé depuis la config : {ms.username!r}")
         print(f"  password chargé : {'(vide !)' if not ms.password else f'{len(ms.password)} caractères'}")
         if not ms.username or not ms.password:

@@ -21,6 +21,7 @@ from loxone_collector import app as app_module
 from loxone_collector import db
 from loxone_collector.api import access, auth, tentatives
 from loxone_collector.config import AppConfig, MiniserverConfig
+from loxone_collector.loxone import acces
 from loxone_collector.services import statistics_sync
 
 MOT_DE_PASSE = "secret123"
@@ -61,6 +62,7 @@ def app_test(base_reference, tmp_path):
     if not getattr(flask_app, "login_manager", None):
         auth.login_manager.init_app(flask_app)
     tentatives.limiteur.vider()
+    acces.reinitialiser()
 
     sync_ok = {"ok": True, "erreur": None, "series": 0, "points": 0}
     with mock.patch.object(statistics_sync, "sync_decompte", return_value=sync_ok), \

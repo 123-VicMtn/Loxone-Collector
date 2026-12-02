@@ -52,6 +52,9 @@ const { site } = useSiteActif()
               <template v-if="s.dernier_releve_ts">Dernier relevé le {{ fmtDateTimeShort(s.dernier_releve_ts) }}</template>
               <template v-else>Aucun relevé reçu</template>
             </p>
+            <p v-if="s.echec_depuis_ts" class="text-sm text-amber-800">
+              Échec de communication depuis le {{ fmtDateTimeShort(s.echec_depuis_ts) }}, nouvel essai automatique.
+            </p>
           </div>
           <span
             :class="[

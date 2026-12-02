@@ -10,13 +10,18 @@ from unittest import mock
 import site_reference as ref
 from loxone_collector import db
 from loxone_collector.api.routes import decompte as routes_decompte
+from loxone_collector.loxone import acces
 from loxone_collector.services import statistics_sync
+
+
+def _base(site):
+    return {k: site[k] for k in ("miniserver", "dernier_releve_ts", "en_retard")}
 
 
 def test_admin_voit_tous_les_sites_et_leur_retard(client_admin):
     data = client_admin.get("/api/collecte").get_json()
     assert data["seuil_minutes"] == 60
-    assert data["sites"] == [
+    assert [_base(s) for s in data["sites"]] == [
         {"miniserver": ref.SITE, "dernier_releve_ts": ref.NOW, "en_retard": False},
         {"miniserver": ref.AUTRE, "dernier_releve_ts": ref.NOW - 7200, "en_retard": True},
     ]
@@ -31,7 +36,8 @@ def test_site_jamais_releve_en_retard(app_test, client_admin):
     cfg = app_test.config["LOXONE_CFG"]
     cfg.miniservers.append(type(cfg.miniservers[0])(name="Neuf", host="h", username="u", password="p"))
     sites = {s["miniserver"]: s for s in client_admin.get("/api/collecte").get_json()["sites"]}
-    assert sites["Neuf"] == {"miniserver": "Neuf", "dernier_releve_ts": None, "en_retard": True}
+    assert sites["Neuf"] == {"miniserver": "Neuf", "dernier_releve_ts": None, "en_retard": True,
+                             "echec_depuis_ts": None}
 
 
 def test_message_statistiques_court_sans_detail_technique(client_user, client_admin):
@@ -92,3 +98,14 @@ def test_repli_sur_lhoraire_quand_le_brut_est_purge():
     )
     assert db.last_reading_by_miniserver(conn) == {"A": 7200}
     conn.close()
+
+
+def test_echec_de_communication_sans_detail(client_admin):
+    acces.noter_echec(ref.AUTRE, now=ref.NOW - 300)
+    acces.noter_echec(ref.AUTRE, now=ref.NOW - 60)
+    sites = {s["miniserver"]: s for s in client_admin.get("/api/collecte").get_json()["sites"]}
+    assert sites[ref.AUTRE]["echec_depuis_ts"] == ref.NOW - 300
+    assert sites[ref.SITE]["echec_depuis_ts"] is None
+    acces.noter_succes(ref.AUTRE, now=ref.NOW)
+    sites = {s["miniserver"]: s for s in client_admin.get("/api/collecte").get_json()["sites"]}
+    assert sites[ref.AUTRE]["echec_depuis_ts"] is None

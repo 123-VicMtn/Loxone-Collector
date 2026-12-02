@@ -6,6 +6,8 @@ export interface SiteCollecte {
   /** Dernier relevé du collecteur (epoch), null si jamais relevé. */
   dernier_releve_ts: number | null
   en_retard: boolean
+  /** Début de l'échec de communication en cours (epoch), null sinon. */
+  echec_depuis_ts: number | null
 }
 
 export interface Collecte {

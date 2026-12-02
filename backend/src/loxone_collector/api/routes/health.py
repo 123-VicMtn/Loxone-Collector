@@ -15,6 +15,7 @@ from loxone_collector.api.access import (
     current_cfg,
     read_conn,
 )
+from loxone_collector.loxone import acces
 
 logger = logging.getLogger("app")
 
@@ -54,10 +55,14 @@ def health():
 @bp.route("/api/collecte")
 @login_required
 def api_collecte():
-    """État de la collecte des sites accessibles au compte (bandeau du
-    dashboard) : dernier relevé et retard."""
+    """État de la collecte des sites accessibles au compte : dernier relevé
+    et retard (bandeau du dashboard), et `echec_depuis_ts` quand le poller
+    n'arrive plus à joindre le site (page Communication). Ni cause ni
+    historique : le détail reste dans le log du serveur."""
+    sites = _etat_collecte(allowed_miniservers(), access.maintenant())
+    for s in sites:
+        s["echec_depuis_ts"] = (acces.etat_site(s["miniserver"]) or {}).get("echec_depuis_ts")
     return jsonify({
         "seuil_minutes": current_cfg().stale_alert_minutes,
-        "sites": _etat_collecte(allowed_miniservers(), access.maintenant()),
+        "sites": sites,
     })
-
