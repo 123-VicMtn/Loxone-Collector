@@ -106,12 +106,6 @@ CALBASSE_INDEX_AU_1ER_NOVEMBRE = {
 }
 CALBASSE_1ER_NOVEMBRE = int(datetime(2026, 11, 1, tzinfo=ZoneInfo(TIMEZONE)).timestamp())
 
-# Signalé, sans correction (décision de l'utilisateur en attente).
-CALBASSE_A_VERIFIER = {
-    "APP43": "compteur M-Bus bloqué à 245 kWh th depuis le 10.11 : à vérifier",
-}
-
-
 RUPTURE_MIN_DROP_CYCLES = 0.9
 
 
@@ -276,8 +270,6 @@ def _avant_calbasse(conn, src: dict, zone: str, start: int, bascule: int,
                                      min_drop=RUPTURE_MIN_DROP_KWH, statistics=True))
         debut = r["releve_debut"]
         alertes += r["alertes"]
-    if zone in CALBASSE_A_VERIFIER:
-        alertes.append(CALBASSE_A_VERIFIER[zone])
     return {
         "kwh": None if debut is None else round(fin - debut, 3),
         "releve_debut": debut,

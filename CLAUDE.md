@@ -2119,6 +2119,29 @@ d'accès SSH depuis la session) : cause la plus probable, pas prouvée.
 - Le 2026-12-02, un `app.py config.yaml` tournait aussi sur le Mac
   (lancé à 9 h 29) : deux collecteurs, à éviter (voir en tête de fichier).
 
+## Flag « hors-décompte » dans le nom — 2026-12-22
+
+Nouveau site **Bec-de-Bosson** (APP001, APP101, APP102, APP201, APP301,
+Communs) : un appartement a plusieurs zones de chauffage, d'eau chaude ou
+d'eau froide (« APP201 Eau chaude zone 1 » à « zone 3 ») et un compteur
+de somme (« APP201 Eau chaude »). Seule la somme doit être décomptée.
+
+Décision de l'utilisateur : le flag `hors-décompte` peut aussi être écrit
+**dans le nom du compteur** (n'importe où), en plus de la catégorie
+(« Catégorie Loxone hors-décompte », 2026-10-28). Raison : changer la
+catégorie déplace le compteur dans l'app Loxone, ce qui n'est pas
+toujours possible ; le client voit le nom d'affichage.
+`classification.est_hors_decompte(category, label)` : même tolérance
+(casse, accents, espaces, tirets, deux fautes de frappe, recherche dans
+une partie du libellé). Appelé par `billing.series_du_decompte` et
+`GET /api/series`. Aucun faux positif sur les 737 libellés de la copie
+de prod du 30.10. Simulation sur la structure de Bec-de-Bosson : un seul
+compteur de chauffage et d'eau chaude par appartement.
+
+Au 2026-12-22, la structure lue sur le Miniserver (sauvegardée à 12:08:10)
+ne porte encore le flag sur aucun compteur : à revérifier une fois
+l'enregistrement fait. L'eau froide n'est pas dans le décompte.
+
 ## Prochaine étape prévue
 
 Mis à jour le 2026-12-02. Déployé sur le VPS ce jour (jusqu'à l'accès

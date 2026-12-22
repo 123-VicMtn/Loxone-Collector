@@ -73,7 +73,7 @@ def api_series():
         series = [s for s in db.list_series(conn) if s["miniserver"] in allowed]
         retirees = db.series_retirees(conn)
     for s in series:
-        s["hors_decompte"] = est_hors_decompte(s["category"])
+        s["hors_decompte"] = est_hors_decompte(s["category"], s["label"])
         s["retiree"] = s["series_id"] in retirees
     return jsonify(series)
 

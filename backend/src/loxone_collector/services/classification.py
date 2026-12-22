@@ -170,8 +170,31 @@ def _distance(a: str, b: str) -> int:
 _CLE_HORS_DECOMPTE = _cle_categorie(CATEGORIE_HORS_DECOMPTE)
 
 
-def est_hors_decompte(category: str | None) -> bool:
-    """La catégorie Loxone d'un compteur le met-elle hors décompte ?"""
-    if not category:
-        return False
-    return _distance(_cle_categorie(category), _CLE_HORS_DECOMPTE) <= HORS_DECOMPTE_TOLERANCE
+def _distance_dans(motif: str, texte: str) -> int:
+    """Plus petite distance de Levenshtein entre `motif` et un morceau
+    quelconque de `texte` (le motif peut commencer et finir n'importe où)."""
+    precedente = [0] * (len(texte) + 1)
+    for i, cm in enumerate(motif, 1):
+        courante = [i]
+        for j, ct in enumerate(texte, 1):
+            courante.append(min(
+                precedente[j] + 1,
+                courante[j - 1] + 1,
+                precedente[j - 1] + (cm != ct),
+            ))
+        precedente = courante
+    return min(precedente)
+
+
+def est_hors_decompte(category: str | None, label: str | None = None) -> bool:
+    """Le compteur est-il hors décompte ? Soit par sa catégorie Loxone
+    (convention du 2026-10-28), soit par le flag « hors-décompte » écrit
+    n'importe où dans son nom (2026-12-22, demande de l'utilisateur :
+    changer la catégorie déplace le compteur dans l'app Loxone, ce qui
+    n'est pas toujours possible ; le client voit le nom d'affichage).
+    Même tolérance dans les deux cas."""
+    if category and _distance(_cle_categorie(category), _CLE_HORS_DECOMPTE) <= HORS_DECOMPTE_TOLERANCE:
+        return True
+    if label:
+        return _distance_dans(_CLE_HORS_DECOMPTE, _cle_categorie(label)) <= HORS_DECOMPTE_TOLERANCE
+    return False

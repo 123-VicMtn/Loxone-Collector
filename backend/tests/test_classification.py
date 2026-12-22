@@ -84,6 +84,25 @@ class TestEstHorsDecompte(unittest.TestCase):
             with self.subTest(categorie=categorie):
                 self.assertFalse(est_hors_decompte(categorie))
 
+    def test_flag_dans_le_nom(self):
+        """Flag écrit dans le nom du compteur (2026-12-22, Bec-de-Bosson :
+        zones de chauffage et d'eau dont seule la somme est décomptée)."""
+        for label in ("APP201 Eau chaude zone 2 hors-décompte (total)",
+                      "Hors décompte APP001 Chauffage zone 1 (total)",
+                      "APP301 Chauffage zone 1 [hors decompte] (total)",
+                      "APP102 Eau froide zone 1 HorsDecomtpe (total)"):
+            with self.subTest(label=label):
+                self.assertTrue(est_hors_decompte("Chauffage", label))
+                self.assertTrue(est_hors_decompte(None, label))
+
+    def test_noms_sans_flag(self):
+        for label in (None, "", "APP201 Eau chaude (total)", "APP201 Eau chaude zone 2 (total)",
+                      "Compteur décompte (total)", "Horizon Compteur PV (total)",
+                      "Compteur Intro (totalNeg)", "Communs sans PAC (total)",
+                      "Boiler ecs mesuré aussi ? (total)", "PAC déjà mesuré (total)"):
+            with self.subTest(label=label):
+                self.assertFalse(est_hors_decompte("Chauffage", label))
+
 
 if __name__ == "__main__":
     unittest.main()

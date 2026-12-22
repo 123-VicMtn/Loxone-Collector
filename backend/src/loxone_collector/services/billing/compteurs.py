@@ -100,10 +100,10 @@ PV_CHAMPS_RE = re.compile(r"(?i)^compteur pv (ppe|garages) \(total\)$")
 
 def series_du_decompte(series: list[dict]) -> list[dict]:
     """Séries qui peuvent entrer dans un décompte : toutes, sauf les
-    compteurs de la catégorie Loxone « hors-décompte » (valeurs calculées,
-    sous-compteurs déjà comptés ailleurs). À appliquer avant toute
+    compteurs de la catégorie Loxone « hors-décompte », ou dont le nom
+    porte ce flag (valeurs calculées, sous-compteurs déjà comptés ailleurs). À appliquer avant toute
     résolution de zones, de bâtiment ou de postes."""
-    return [s for s in series if not est_hors_decompte(s.get("category"))]
+    return [s for s in series if not est_hors_decompte(s.get("category"), s.get("label"))]
 
 
 def series_total(series: list[dict]) -> list[dict]:
