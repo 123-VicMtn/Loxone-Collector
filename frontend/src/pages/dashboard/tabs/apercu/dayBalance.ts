@@ -99,17 +99,24 @@ function isHeat(s: Series): boolean {
   return /chaleur|ccaleur|chauffage/i.test(s.label) || /th$/i.test(s.unit || '')
 }
 
+/** Sites où « Communs » est le compteur physique parent de la PAC
+ * (2026-12-22, comme `COMMUNS_PARENT_DE_PAC` côté Python) : la PAC est
+ * déjà dans les Communs, elle n'est pas ajoutée une seconde fois. */
+const COMMUNS_PARENT_DE_PAC = /^la calbasse$/i
+
 /** Compteurs de consommation d'un lot, hors chaleur, buanderie et machines.
  * Plus la PAC du bâtiment quand elle a son propre compteur hors des lots
- * (La Calbasse : sans elle, il manque ~60 % de la consommation). À Sequoia,
- * « PAC déjà mesuré » est dans les Communs et reste exclu. */
+ * et hors des Communs. À Sequoia, « PAC déjà mesuré » est dans les Communs
+ * et reste exclu. « Communs sans PAC » est une valeur calculée (Communs −
+ * PAC) : jamais additionnée. */
 export function lotConsumptionSeries(series: Series[]): Series[] {
+  const pacDansCommuns = COMMUNS_PARENT_DE_PAC.test(series[0]?.miniserver || '')
   return series.filter((s) =>
-    (s.apartment || /^pac \(total\)$/i.test(s.label))
+    (s.apartment || (!pacDansCommuns && /^pac \(total\)$/i.test(s.label)))
     && s.state_name === 'total'
     && s.resource_type === 'energie_consommee'
     && !isHeat(s)
-    && !/cenergie|nrmachine|zähler|déjà mesuré|mesuré aussi/i.test(s.label)
+    && !/cenergie|nrmachine|zähler|déjà mesuré|mesuré aussi|sans pac/i.test(s.label)
     && !SOLAR_ZONE.test(s.label)
     && !GRID_ZONE.test(s.label),
   )

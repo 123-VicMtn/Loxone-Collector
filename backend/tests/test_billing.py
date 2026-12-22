@@ -299,12 +299,39 @@ class TestResolutionDesSeries(unittest.TestCase):
         self.assertEqual(zones["COMMUN"]["ambigus"]["controle"], [])
         self.assertNotIn("moins", zones["PAC"]["sources"]["controle"])
 
-    def test_pac_de_la_calbasse_pas_deduite(self):
+    def test_pac_pas_deduite_sans_compteur_parent(self):
+        # Avant le 2026-12-22, La Calbasse n'avait que l'ancien « Commun »,
+        # sous-compteur des Communs hors PAC.
         series = [
-            s("pac", "PAC (total)", "energie_consommee", ""),
-            s("com", "Commun (total)", "energie_consommee", "COMMUN"),
+            {**s("pac", "PAC (total)", "energie_consommee", ""), "miniserver": "La Calbasse"},
+            {**s("com", "Commun (total)", "energie_consommee", "COMMUN"), "miniserver": "La Calbasse"},
         ]
         zones = {z["zone"]: z for z in billing.resolve_zones(series)}
+        self.assertNotIn("moins", zones["COMMUN"]["sources"]["controle"])
+
+    def _calbasse(self, site):
+        return [{**x, "miniserver": site} for x in (
+            s("pac", "PAC (total)", "energie_consommee", ""),
+            s("pr", "PAC Réseau (total)", "energie_reseau", ""),
+            s("old", "Commun (total)", "energie_consommee", "COMMUN"),
+            s("com", "Communs (total)", "energie_consommee", "COMMUN"),
+            s("sp", "Communs sans PAC (total)", "energie_consommee", "COMMUN"),
+            s("cr", "Communs Réseau (total)", "energie_reseau", "COMMUN"),
+        )]
+
+    def test_communs_parent_de_la_pac_a_la_calbasse(self):
+        # 2026-12-22 : « Communs » est le compteur physique, parent de la
+        # PAC. Ni l'ancien « Commun » ni « Communs sans PAC » ne sont lus.
+        zones = {z["zone"]: z for z in billing.resolve_zones(self._calbasse("La Calbasse"))}
+        commun = zones["COMMUN"]["sources"]["controle"]
+        self.assertEqual((commun["series_id"], commun["moins"]["series_id"]), ("com", "pac"))
+        self.assertEqual(zones["COMMUN"]["ambigus"]["controle"], [])
+        self.assertEqual(zones["COMMUN"]["sources"]["reseau"]["series_id"], "cr")
+        self.assertEqual(zones["PAC"]["sources"]["controle"]["series_id"], "pac")
+        self.assertNotIn("moins", zones["PAC"]["sources"]["controle"])
+
+    def test_communs_parent_de_la_pac_seulement_a_la_calbasse(self):
+        zones = {z["zone"]: z for z in billing.resolve_zones(self._calbasse("Autre"))}
         self.assertNotIn("moins", zones["COMMUN"]["sources"]["controle"])
 
 

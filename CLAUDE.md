@@ -2142,6 +2142,43 @@ Au 2026-12-22, la structure lue sur le Miniserver (sauvegardée à 12:08:10)
 ne porte encore le flag sur aucun compteur : à revérifier une fois
 l'enregistrement fait. L'eau froide n'est pas dans le décompte.
 
+## Communs de La Calbasse = « Communs » − « PAC » — 2026-12-22
+
+L'ancien « Commun » de La Calbasse (UUID `21747053`, sous-compteur des
+Communs hors PAC) a quitté la structure le **11.11 à 10:30**. Le décompte
+le lisait encore : novembre affichait **194,69 kWh** (relevé de fin du
+11.11, alerte « relevé de fin vieux de 19 j » visible du seul admin) au
+lieu de **442,2 kWh**, ligne pourtant « facturable ».
+
+Topologie donnée par l'utilisateur : « Communs » (`217238be`) est le
+compteur physique, **parent de la PAC**. Ses Statistics vont du 14.10.2026
+14:45 à aujourd'hui, sans baisse ; Communs − PAC = 192,0 kWh du 01.11 au
+11.11 10:30 (ancien Commun : 194,7). « Communs sans PAC » (virtuel, pour
+l'app Loxone, depuis le 20.11 15:54) **n'est pas fiable** : +1,1 à +1,5
+kWh par jour sur Communs − PAC jusqu'au 05.12, puis +0,1 à +0,5, et
+**+468 kWh le 07.12**. Décision de l'utilisateur : peu importe le
+compteur, le décompte doit être juste.
+
+- `billing.compteurs.COMMUNS_PARENT_DE_PAC` (site → libellés du parent et
+  de la PAC, La Calbasse seulement) : la ligne Communs lit « Communs »
+  avec `moins` = « PAC », le mécanisme de Sequoia (`decompte._lecture_zone`,
+  `repartition.deltas_compteur`). La ligne PAC ne change pas. L'ancien
+  « Commun » et « Communs sans PAC » ne sont plus lus (`ambigus` vidé).
+  Les Statistics de « Communs » s'importent à la synchro suivante, depuis
+  le début de leur historique.
+- Aperçu du jour (`dayBalance.ts`) : à La Calbasse, la PAC n'est plus
+  ajoutée (elle est dans « Communs »), et `sans pac` n'est jamais
+  additionné (avant : PAC et Communs comptés deux fois).
+- Le tableau « Convention de nommage » (2026-10-26) est dépassé pour
+  `Commun` et `PAC` de La Calbasse.
+- Matériels liste encore les compteurs retirés de Loxone (dernier nom,
+  dernier index) et les hors-décompte : à décider.
+- **Bec-de-Bosson, décompte électrique pas prêt** (simulation sur la
+  structure) : la zone Communs n'a aucun compteur de consommation (seul
+  « Commun sans PAC », ignoré), « Boiler » (Energie, kWh) n'est dans aucune
+  ligne, `Compteur PAC Réseau / Solaire` ne sont pas reconnus comme parts
+  de la PAC. À voir avec l'utilisateur.
+
 ## Prochaine étape prévue
 
 Mis à jour le 2026-12-02. Déployé sur le VPS ce jour (jusqu'à l'accès

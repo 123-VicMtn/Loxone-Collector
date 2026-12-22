@@ -71,6 +71,20 @@ PAC_DANS_COMMUNS_RE = re.compile(r"(?i)^pac d[ée]j[àa] mesur[ée] \(total\)$")
 COMMUNS_SANS_PAC_RE = re.compile(r"(?i)\bcommuns? sans pac\b")
 
 
+# La Calbasse (décision de l'utilisateur, 2026-12-22) : « Communs » est le
+# compteur physique, parent de la PAC. Communs = « Communs » − « PAC »,
+# comme à Sequoia ; la PAC garde sa ligne. Vérifié sur les Statistics du
+# Miniserver : historique complet depuis le 14.10.2026 14:45, Communs − PAC
+# = 192,0 kWh du 01.11 au 11.11 10:30, contre 194,7 sur l'ancien « Commun »
+# (sous-compteur des Communs hors PAC, retiré de Loxone le 11.11 à 10:30,
+# plus lu). « Communs sans PAC » (virtuel, depuis le 20.11.2026 15:54) n'est
+# pas lu : +1 à +1,5 kWh par jour sur Communs − PAC et +468 kWh le 07.12.
+# Site -> (libellé du compteur parent, libellé de la PAC).
+COMMUNS_PARENT_DE_PAC = {
+    "La Calbasse": ("communs (total)", "pac (total)"),
+}
+
+
 ZONE_COMMUN = "COMMUN"
 
 
@@ -186,11 +200,31 @@ def resolve_zones(series: list[dict]) -> list[dict]:
                 "controle": [s["label"] for s in controle_c if controle and s["series_id"] != controle["series_id"]],
             },
         })
+    _communs_parent_de_pac(series, out)
     if pac_dans_communs is not None:
         for z in out:
             if z["zone"].upper() == ZONE_COMMUN and z["sources"]["controle"]:
                 z["sources"]["controle"]["moins"] = source_ref(pac_dans_communs)
     return out
+
+
+def _communs_parent_de_pac(series: list[dict], zones: list[dict]) -> None:
+    """Sites de COMMUNS_PARENT_DE_PAC : la ligne Communs lit le compteur
+    parent, moins la PAC. Sans l'un des deux, rien ne change."""
+    sites = {s.get("miniserver") for s in series}
+    if len(sites) != 1:
+        return
+    regle = COMMUNS_PARENT_DE_PAC.get(sites.pop())
+    if regle is None:
+        return
+    par_label = {(s.get("label") or "").lower(): s for s in series_total(series)}
+    parent, pac = par_label.get(regle[0]), par_label.get(regle[1])
+    if parent is None or pac is None:
+        return
+    for z in zones:
+        if z["zone"].upper() == ZONE_COMMUN:
+            z["sources"]["controle"] = {**source_ref(parent), "moins": source_ref(pac)}
+            z["ambigus"]["controle"] = []
 
 
 def candidats_production(series: list[dict]) -> list[dict]:
